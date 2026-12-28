@@ -10,7 +10,9 @@ const toSafeJSON = (value) => {
 };
 
 export const configureMongoQueryProfiler = (connection) => {
-  const thresholdMs = Number(process.env.SLOW_QUERY_MS || DEFAULT_SLOW_QUERY_MS);
+  const thresholdMs = Number(
+    process.env.SLOW_QUERY_MS || DEFAULT_SLOW_QUERY_MS,
+  );
   const enableProfiler = process.env.ENABLE_DB_PROFILING !== 'false';
 
   if (!enableProfiler || !connection?.getClient) {
@@ -32,13 +34,18 @@ export const configureMongoQueryProfiler = (connection) => {
         if (elapsedMs >= thresholdMs) {
           const modelName = this.model?.modelName || 'UnknownModel';
           const op = this.op || 'unknownOp';
-          const filter = toSafeJSON(this.getQuery ? this.getQuery() : this._conditions);
+          const filter = toSafeJSON(
+            this.getQuery ? this.getQuery() : this._conditions,
+          );
           const projection = toSafeJSON(this._fields || {});
 
-          console.warn(`[SLOW-QUERY] Mongoose ${modelName}.${op} took ${elapsedMs.toFixed(2)}ms`, {
-            filter,
-            projection
-          });
+          console.warn(
+            `[SLOW-QUERY] Mongoose ${modelName}.${op} took ${elapsedMs.toFixed(2)}ms`,
+            {
+              filter,
+              projection,
+            },
+          );
         }
       }
     };
@@ -53,7 +60,7 @@ export const configureMongoQueryProfiler = (connection) => {
     inFlight.set(event.requestId, {
       commandName: event.commandName,
       command: event.command,
-      startedAt: Date.now()
+      startedAt: Date.now(),
     });
   });
 
@@ -62,16 +69,21 @@ export const configureMongoQueryProfiler = (connection) => {
     inFlight.delete(event.requestId);
 
     const driverElapsedMs = Number(event.duration || 0) / 1000;
-    const fallbackElapsedMs = started?.startedAt ? (Date.now() - started.startedAt) : 0;
+    const fallbackElapsedMs = started?.startedAt
+      ? Date.now() - started.startedAt
+      : 0;
     const elapsedMs = driverElapsedMs > 0 ? driverElapsedMs : fallbackElapsedMs;
     if (elapsedMs < thresholdMs) {
       return;
     }
 
-    console.warn(`[SLOW-QUERY] ${started?.commandName || event.commandName} took ${elapsedMs.toFixed(2)}ms`, {
-      command: toSafeJSON(started?.command),
-      reply: toSafeJSON(event.reply)
-    });
+    console.warn(
+      `[SLOW-QUERY] ${started?.commandName || event.commandName} took ${elapsedMs.toFixed(2)}ms`,
+      {
+        command: toSafeJSON(started?.command),
+        reply: toSafeJSON(event.reply),
+      },
+    );
   });
 
   client.on('commandFailed', (event) => {

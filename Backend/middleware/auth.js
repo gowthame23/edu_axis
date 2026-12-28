@@ -9,7 +9,9 @@ export const authMiddleware = catchAsync(async (req, res, next) => {
   // Prefer cookie token, but fall back to Authorization: Bearer <token>
   const cookieToken = req.cookies.authToken;
   const authHeader = req.headers.authorization || '';
-  const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  const bearerToken = authHeader.startsWith('Bearer ')
+    ? authHeader.slice(7)
+    : null;
   const token = cookieToken || bearerToken;
 
   if (!token) {
@@ -26,6 +28,12 @@ export const authMiddleware = catchAsync(async (req, res, next) => {
     throw new AppError('User not found', 401);
   }
 
+  // Refuse tokens issued before the last logout or password change.
+  // Tokens and users from before this check have no value: both count as 0.
+  if ((decoded.tv ?? 0) !== (user.tokenVersion ?? 0)) {
+    throw new AppError('Session has ended, please log in again', 401);
+  }
+
   // Check if user is active
   if (user.status !== 'active') {
     throw new AppError('Account is not active', 403);
@@ -35,11 +43,11 @@ export const authMiddleware = catchAsync(async (req, res, next) => {
   req.user = user;
   req.userId = user._id;
   req.token = token;
-  
+
   // Attach school context for non-superadmin users
   if (user.role !== 'superadmin' && user.schoolId) {
     req.schoolId = user.schoolId;
-    
+
     // Check if school is active
     const school = await School.findById(user.schoolId);
     if (!school) {
@@ -50,7 +58,7 @@ export const authMiddleware = catchAsync(async (req, res, next) => {
     }
     req.school = school;
   }
-  
+
   next();
 });
 
@@ -63,13 +71,13 @@ export const roleMiddleware = (...allowedRoles) => {
 
     if (!allowedRoles.includes(req.user.role)) {
       return next(
-        new AppError(`Access denied. Required role: ${allowedRoles.join(' or ')}`, 403)
+        new AppError(
+          `Access denied. Required role: ${allowedRoles.join(' or ')}`,
+          403,
+        ),
       );
     }
 
     next();
   };
 };
-
- 
- 

@@ -100,7 +100,8 @@ const sendErrorProd = (err, res) => {
 };
 
 // Global error handler
-const errorHandler = (err, req, res, next) => {
+// Express needs all 4 parameters to treat this as an error handler, so `_next` must stay.
+const errorHandler = (err, req, res, _next) => {
   err.statusCode = err.statusCode || 500;
   err.status = err.status || 'error';
 
@@ -131,7 +132,10 @@ export const catchAsync = (fn) => {
 
 // 404 handler
 export const notFound = (req, res, next) => {
-  const err = new AppError(`Cannot find ${req.originalUrl} on this server`, 404);
+  const err = new AppError(
+    `Cannot find ${req.originalUrl} on this server`,
+    404,
+  );
   next(err);
 };
 

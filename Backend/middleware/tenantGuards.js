@@ -5,7 +5,11 @@ import { AppError } from './errorHandler.js';
 export const assertSameSchoolUser = async (
   userId,
   schoolId,
-  { roles = [], notFoundMessage = 'User not found', forbiddenMessage = 'Access denied' } = {}
+  {
+    roles = [],
+    notFoundMessage = 'User not found',
+    forbiddenMessage = 'Access denied',
+  } = {},
 ) => {
   if (!userId) {
     throw new AppError('User ID is required', 400);
@@ -24,7 +28,10 @@ export const assertSameSchoolUser = async (
 
   if (!user) {
     const existsInOtherSchool = await User.exists({ _id: userId });
-    throw new AppError(existsInOtherSchool ? forbiddenMessage : notFoundMessage, existsInOtherSchool ? 403 : 404);
+    throw new AppError(
+      existsInOtherSchool ? forbiddenMessage : notFoundMessage,
+      existsInOtherSchool ? 403 : 404,
+    );
   }
 
   return user;
@@ -33,12 +40,13 @@ export const assertSameSchoolUser = async (
 export const assertSameSchoolStudent = async (
   studentId,
   schoolId,
-  options = {}
+  options = {},
 ) => {
   return assertSameSchoolUser(studentId, schoolId, {
     roles: ['student'],
     notFoundMessage: options.notFoundMessage || 'Student not found',
-    forbiddenMessage: options.forbiddenMessage || 'Student is not in your school'
+    forbiddenMessage:
+      options.forbiddenMessage || 'Student is not in your school',
   });
 };
 
@@ -49,8 +57,8 @@ export const assertSameSchoolCourse = async (
     teacherId,
     select,
     notFoundMessage = 'Course not found',
-    forbiddenMessage = 'Course is not in your school'
-  } = {}
+    forbiddenMessage = 'Course is not in your school',
+  } = {},
 ) => {
   if (!courseId) {
     throw new AppError('Course ID is required', 400);

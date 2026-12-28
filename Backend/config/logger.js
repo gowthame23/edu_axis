@@ -23,7 +23,7 @@ const morganLogsRotate = new DailyRotateFile({
     winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
     winston.format.printf(({ timestamp, message }) => {
       return `${timestamp} - ${message}`;
-    })
+    }),
   ),
   level: 'info',
 });
@@ -39,7 +39,7 @@ const errorLogsRotate = new DailyRotateFile({
   format: winston.format.combine(
     winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
     winston.format.errors({ stack: true }),
-    winston.format.json()
+    winston.format.json(),
   ),
 });
 
@@ -52,7 +52,7 @@ const combinedLogsRotate = new DailyRotateFile({
   maxFiles: '7d',
   format: winston.format.combine(
     winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-    winston.format.json()
+    winston.format.json(),
   ),
 });
 
@@ -60,9 +60,9 @@ const combinedLogsRotate = new DailyRotateFile({
 const logger = winston.createLogger({
   level: 'info',
   transports: [
-    morganLogsRotate,      // HTTP requests
-    errorLogsRotate,       // Errors only
-    combinedLogsRotate,    // Everything
+    morganLogsRotate, // HTTP requests
+    errorLogsRotate, // Errors only
+    combinedLogsRotate, // Everything
   ],
 });
 

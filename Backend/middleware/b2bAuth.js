@@ -1,3 +1,5 @@
+import { safeEqual } from '../utils/safeEqual.js';
+
 const parseConfiguredKeys = () => {
   const singleKey = process.env.B2B_API_KEY ? [process.env.B2B_API_KEY] : [];
   const multipleKeys = String(process.env.B2B_API_KEYS || '')
@@ -32,7 +34,8 @@ export const b2bApiKeyAuth = (req, res, next) => {
   if (!configuredKeys.length) {
     return res.status(503).json({
       success: false,
-      message: 'B2B API is not configured. Set B2B_API_KEY or B2B_API_KEYS in environment.'
+      message:
+        'B2B API is not configured. Set B2B_API_KEY or B2B_API_KEYS in environment.',
     });
   }
 
@@ -40,19 +43,21 @@ export const b2bApiKeyAuth = (req, res, next) => {
   if (!providedKey) {
     return res.status(401).json({
       success: false,
-      message: 'Missing API key. Provide x-api-key header or Authorization: ApiKey <key>. School code/id belongs in the URL path, not the header.'
+      message:
+        'Missing API key. Provide x-api-key header or Authorization: ApiKey <key>. School code/id belongs in the URL path, not the header.',
     });
   }
 
-  if (!configuredKeys.includes(providedKey)) {
+  // Constant-time check against every configured key
+  if (!configuredKeys.some((key) => safeEqual(key, providedKey))) {
     return res.status(403).json({
       success: false,
-      message: 'Invalid API key'
+      message: 'Invalid API key',
     });
   }
 
   req.b2bClient = {
-    keyHash: providedKey.slice(0, 6)
+    keyHash: providedKey.slice(0, 6),
   };
 
   next();
