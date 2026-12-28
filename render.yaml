@@ -9,6 +9,9 @@ services:
       - key: NODE_ENV
         value: production
       - key: MONGODB_URI
+        sync: false # MongoDB Atlas connection string
+      # The Vercel site's address, e.g. https://edu-axis.vercel.app
+      - key: CORS_ORIGINS
         sync: false
       - key: JWT_SECRET
         generateValue: true
