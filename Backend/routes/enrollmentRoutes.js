@@ -5,11 +5,14 @@ import {
   enrollCourse,
   getCourseEnrollmentStats,
   updateEnrollment,
-  dropCourse
+  dropCourse,
 } from '../controllers/enrollmentController.js';
 import { authMiddleware } from '../middleware/auth.js';
+import { registerObjectIdParams } from '../middleware/validateObjectIds.js';
 
 const router = express.Router();
+// Malformed ids in the URL get a 400 here instead of a 500 from Mongoose.
+registerObjectIdParams(router);
 
 router.use(authMiddleware);
 

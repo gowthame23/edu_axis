@@ -1,8 +1,18 @@
 import express from 'express';
 import { authMiddleware } from '../middleware/auth.js';
-import { sendMessage, getConversationWithUser, getConversations, markAsRead, deleteMessage, deleteConversation } from '../controllers/messageController.js';
+import {
+  sendMessage,
+  getConversationWithUser,
+  getConversations,
+  markAsRead,
+  deleteMessage,
+  deleteConversation,
+} from '../controllers/messageController.js';
+import { registerObjectIdParams } from '../middleware/validateObjectIds.js';
 
 const router = express.Router();
+// Malformed ids in the URL get a 400 here instead of a 500 from Mongoose.
+registerObjectIdParams(router);
 
 // All routes require auth
 router.use(authMiddleware);

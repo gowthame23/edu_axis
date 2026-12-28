@@ -4,11 +4,14 @@ import {
   updateStudentPerformance,
   getAtRiskStudents,
   getClassPerformanceReport,
-  getPerformanceTrend
+  getPerformanceTrend,
 } from '../controllers/analyticsController.js';
 import { authMiddleware, roleMiddleware } from '../middleware/auth.js';
+import { registerObjectIdParams } from '../middleware/validateObjectIds.js';
 
 const router = express.Router();
+// Malformed ids in the URL get a 400 here instead of a 500 from Mongoose.
+registerObjectIdParams(router);
 
 router.use(authMiddleware);
 
@@ -17,13 +20,25 @@ router.get('/student/:studentId/:courseId', getStudentPerformance);
 router.get('/student/:studentId', getStudentPerformance);
 
 // Update student performance (admin can trigger)
-router.post('/update/:studentId/:courseId', roleMiddleware('admin'), updateStudentPerformance);
+router.post(
+  '/update/:studentId/:courseId',
+  roleMiddleware('admin'),
+  updateStudentPerformance,
+);
 
 // Get at-risk students
-router.get('/at-risk/:courseId', roleMiddleware('teacher', 'admin'), getAtRiskStudents);
+router.get(
+  '/at-risk/:courseId',
+  roleMiddleware('teacher', 'admin'),
+  getAtRiskStudents,
+);
 
 // Get class performance report
-router.get('/class-report/:courseId', roleMiddleware('teacher', 'admin'), getClassPerformanceReport);
+router.get(
+  '/class-report/:courseId',
+  roleMiddleware('teacher', 'admin'),
+  getClassPerformanceReport,
+);
 
 // Get performance trend (with optional courseId)
 router.get('/trend/:studentId/:courseId', getPerformanceTrend);

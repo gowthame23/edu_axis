@@ -13,11 +13,14 @@ import {
   getRevenueTrends,
   getSubscriptionsList,
   getPricingPlansSettings,
-  publishPricingPlans
+  publishPricingPlans,
 } from '../controllers/superAdminController.js';
 import { authMiddleware, roleMiddleware } from '../middleware/auth.js';
+import { registerObjectIdParams } from '../middleware/validateObjectIds.js';
 
 const router = express.Router();
+// Malformed ids in the URL get a 400 here instead of a 500 from Mongoose.
+registerObjectIdParams(router);
 
 // Apply authentication and super admin role middleware to all routes
 router.use(authMiddleware);
@@ -31,17 +34,16 @@ router.get('/statistics', getPlatformStatistics);
 router.get('/settings/pricing-plans', getPricingPlansSettings);
 router.post('/settings/pricing-plans/publish', publishPricingPlans);
 
-// Subscription and revenue analytics (Phase 1)
+// Subscription and revenue analytics
 router.get('/analytics/subscriptions', getSubscriptionAnalytics);
 router.get('/analytics/revenue-trends', getRevenueTrends);
 router.get('/analytics/subscriptions-list', getSubscriptionsList);
 
 // School management
-router.route('/schools')
-  .get(getAllSchools)
-  .post(createSchool);
+router.route('/schools').get(getAllSchools).post(createSchool);
 
-router.route('/schools/:id')
+router
+  .route('/schools/:id')
   .get(getSchoolById)
   .put(updateSchool)
   .delete(deleteSchool);

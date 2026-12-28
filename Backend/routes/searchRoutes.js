@@ -1,7 +1,10 @@
 import express from 'express';
 import { authMiddleware } from '../middleware/auth.js';
 import { roleMiddleware } from '../middleware/auth.js';
-import { globalSearch, reindexSearch } from '../controllers/searchController.js';
+import {
+  globalSearch,
+  reindexSearch,
+} from '../controllers/searchController.js';
 
 const router = express.Router();
 

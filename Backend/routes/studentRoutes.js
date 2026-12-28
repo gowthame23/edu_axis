@@ -23,17 +23,20 @@ import {
   createLeaveRequest,
   getMyLeaveRequests,
   getTeachers,
-  getStudyMaterials
+  getStudyMaterials,
 } from '../controllers/studentController.js';
-import { 
-  getStudentPerformance, 
+import {
+  getStudentPerformance,
   getPerformanceTrend,
-  getGradeBreakdown
+  getGradeBreakdown,
 } from '../controllers/studentAnalyticsController.js';
 import { authMiddleware, roleMiddleware } from '../middleware/auth.js';
 import { uploadSubmissionFiles } from '../config/multer.js';
+import { registerObjectIdParams } from '../middleware/validateObjectIds.js';
 
 const router = express.Router();
+// Malformed ids in the URL get a 400 here instead of a 500 from Mongoose.
+registerObjectIdParams(router);
 
 // Protect all student routes - require authentication and student role
 router.use(authMiddleware);
@@ -55,7 +58,11 @@ router.get('/attendance', getAttendance);
 // Assignments
 router.get('/assignments', getAssignments);
 // Allow up to 5 files per submission under field name 'files'
-router.post('/assignments/submit', uploadSubmissionFiles.array('files', 5), submitAssignment);
+router.post(
+  '/assignments/submit',
+  uploadSubmissionFiles.array('files', 5),
+  submitAssignment,
+);
 router.get('/assignments/:assignmentId/submission', getSubmissionDetails);
 
 // Timetable
