@@ -1,0 +1,48 @@
+table dim_courses
+	lineageTag: fa64dee0-ac72-43aa-a358-b2d0cea1cdeb
+
+	column course_id
+		dataType: string
+		lineageTag: cc736cc9-8201-4150-b6eb-93bdb5579cd9
+		summarizeBy: none
+		sourceColumn: course_id
+
+	column course_code
+		dataType: string
+		lineageTag: 10228bdc-2d94-4285-b8b2-1098734e56a0
+		summarizeBy: none
+		sourceColumn: course_code
+
+	column course_name
+		dataType: string
+		lineageTag: 2baaec5c-718b-458f-b58c-3f51b81ddbbb
+		summarizeBy: none
+		sourceColumn: course_name
+
+	column department
+		dataType: string
+		lineageTag: d91dea84-d3fc-4234-ac54-206573d4a48b
+		summarizeBy: none
+		sourceColumn: department
+
+	column teacher_id
+		dataType: string
+		lineageTag: a12cec07-d689-46cb-9977-8575fb589f39
+		summarizeBy: none
+		sourceColumn: teacher_id
+
+	column difficulty
+		dataType: double
+		lineageTag: 55f179ec-f5bf-45f5-91f7-bf342e1d8b05
+		summarizeBy: none
+		sourceColumn: difficulty
+
+	partition dim_courses = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_courses.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumns(Promoted, {{"difficulty", each try Number.FromText(_, "en-US") otherwise null, type nullable number}})
+				in
+				    Typed

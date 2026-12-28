@@ -1,0 +1,61 @@
+table fact_daily_attendance
+	lineageTag: fe210072-4d26-437c-87fc-1ca65d54c6de
+
+	column attendance_id
+		dataType: int64
+		lineageTag: bf0add86-f57f-479b-9d3f-66395dc8bbbe
+		summarizeBy: none
+		sourceColumn: attendance_id
+
+	column school_id
+		dataType: string
+		lineageTag: 5800c885-f2e1-47cf-aa62-f44ec5020560
+		summarizeBy: none
+		sourceColumn: school_id
+
+	column student_id
+		dataType: string
+		lineageTag: 9f772519-2188-4bed-bef5-fcbd719fb251
+		summarizeBy: none
+		sourceColumn: student_id
+
+	column course_id
+		dataType: string
+		lineageTag: 42e2b855-bc6b-4405-95d0-d4a372c569f2
+		summarizeBy: none
+		sourceColumn: course_id
+
+	column term
+		dataType: string
+		lineageTag: e091a5fe-045b-473f-af81-efa1e70ad813
+		summarizeBy: none
+		sourceColumn: term
+
+	column class_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0a704e60-4730-4121-9e3e-5216bfae136c
+		summarizeBy: none
+		sourceColumn: class_date
+
+	column week_number
+		dataType: int64
+		lineageTag: e23d8f2a-2130-4f8c-a837-a76cc80fb872
+		summarizeBy: none
+		sourceColumn: week_number
+
+	column status
+		dataType: string
+		lineageTag: 13627463-18db-4f31-acea-dd9e22c6c802
+		summarizeBy: none
+		sourceColumn: status
+
+	partition fact_daily_attendance = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_daily_attendance.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumns(Promoted, {{"attendance_id", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"class_date", each try Date.FromText(_, [Culture="en-US"]) otherwise null, type nullable date}, {"week_number", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}})
+				in
+				    Typed

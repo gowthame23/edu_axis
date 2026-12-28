@@ -1,0 +1,11 @@
+course_id,course_code,course_name,department,teacher_id,difficulty
+CRS_MTH101,MTH101,Calculus & Linear Algebra,Mathematics,TCH_01,0.7
+CRS_MTH201,MTH201,Probability & Statistics,Mathematics,TCH_01,0.5
+CRS_CS101,CS101,Intro to Programming,Computer Science,TCH_02,-0.2
+CRS_CS201,CS201,Data Structures & Algorithms,Computer Science,TCH_06,0.4
+CRS_PHY101,PHY101,Classical Mechanics,Natural Sciences,TCH_03,0.6
+CRS_CHM101,CHM101,General Chemistry,Natural Sciences,TCH_03,0.3
+CRS_ENG101,ENG101,Academic Writing & Rhetoric,Humanities,TCH_04,-0.4
+CRS_HIS101,HIS101,Modern World History,Humanities,TCH_04,-0.3
+CRS_ECO101,ECO101,Principles of Microeconomics,Business & Economics,TCH_05,-0.5
+CRS_BUS201,BUS201,Financial Accounting,Business & Economics,TCH_05,-0.2

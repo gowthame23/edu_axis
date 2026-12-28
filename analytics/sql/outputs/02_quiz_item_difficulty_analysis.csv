@@ -1,0 +1,51 @@
+question_id,total_attempts,correct_attempts,item_difficulty_p_val,avg_time_spent_sec,is_broken_item,psychometric_classification
+Q_PHY101_05,495,40,0.081,61.2,1,FLAW: Extreme Difficulty (P < 0.15)
+Q_MTH101_01,526,158,0.3,60.4,0,Challenging Item
+Q_MTH101_05,526,159,0.302,60.9,0,Challenging Item
+Q_MTH101_04,526,161,0.306,59.8,0,Challenging Item
+Q_PHY101_04,495,157,0.317,58.9,0,Challenging Item
+Q_MTH101_02,526,172,0.327,61.1,0,Challenging Item
+Q_PHY101_01,495,167,0.337,59.9,0,Challenging Item
+Q_PHY101_02,495,168,0.339,59.7,0,Challenging Item
+Q_PHY101_03,495,171,0.345,60.7,0,Challenging Item
+Q_CS201_03,493,174,0.353,61.4,0,Challenging Item
+Q_MTH201_05,481,172,0.358,59.0,0,Challenging Item
+Q_MTH201_03,481,173,0.36,59.9,0,Challenging Item
+Q_MTH201_01,481,176,0.366,61.1,0,Challenging Item
+Q_CS201_05,493,182,0.369,60.8,0,Challenging Item
+Q_CS201_04,493,184,0.373,60.9,0,Challenging Item
+Q_MTH201_04,481,184,0.383,59.7,0,Challenging Item
+Q_CHM101_04,509,196,0.385,59.8,0,Challenging Item
+Q_CS201_02,493,190,0.385,60.0,0,Challenging Item
+Q_CS201_01,493,200,0.406,60.3,0,Challenging Item
+Q_MTH201_02,481,198,0.412,59.2,0,Challenging Item
+Q_CHM101_02,509,211,0.415,60.5,0,Challenging Item
+Q_CHM101_03,509,214,0.42,60.5,0,Challenging Item
+Q_CS101_02,482,207,0.429,60.9,1,FLAW: Suspected Keying Error / Negative Discrimination
+Q_CHM101_01,509,219,0.43,60.4,0,Challenging Item
+Q_MTH101_03,526,232,0.441,61.1,1,FLAW: Suspected Keying Error / Negative Discrimination
+Q_CHM101_05,509,227,0.446,60.0,0,Challenging Item
+Q_CS101_05,482,257,0.533,60.2,0,Moderate Item
+Q_BUS201_03,513,274,0.534,59.6,0,Moderate Item
+Q_CS101_01,482,259,0.537,59.4,0,Moderate Item
+Q_CS101_03,482,260,0.539,59.0,0,Moderate Item
+Q_BUS201_01,513,277,0.54,59.1,0,Moderate Item
+Q_BUS201_02,513,278,0.542,59.1,0,Moderate Item
+Q_BUS201_04,513,278,0.542,59.5,0,Moderate Item
+Q_BUS201_05,513,284,0.554,59.7,0,Moderate Item
+Q_HIS101_03,509,292,0.574,61.1,0,Moderate Item
+Q_CS101_04,482,278,0.577,59.2,0,Moderate Item
+Q_HIS101_01,509,296,0.582,58.9,0,Moderate Item
+Q_HIS101_05,509,298,0.585,60.1,0,Moderate Item
+Q_ENG101_04,524,313,0.597,60.3,0,Moderate Item
+Q_ECO101_04,468,280,0.598,60.0,0,Moderate Item
+Q_ENG101_02,524,315,0.601,60.6,0,Moderate Item
+Q_ENG101_03,524,320,0.611,60.6,0,Moderate Item
+Q_ENG101_01,524,322,0.615,59.9,0,Moderate Item
+Q_HIS101_02,509,313,0.615,60.5,0,Moderate Item
+Q_HIS101_04,509,314,0.617,59.4,0,Moderate Item
+Q_ECO101_02,468,291,0.622,60.8,0,Moderate Item
+Q_ECO101_05,468,293,0.626,60.5,0,Moderate Item
+Q_ENG101_05,524,331,0.632,61.0,0,Moderate Item
+Q_ECO101_03,468,303,0.647,59.8,0,Moderate Item
+Q_ECO101_01,468,307,0.656,59.2,0,Moderate Item

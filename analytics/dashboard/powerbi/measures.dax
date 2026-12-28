@@ -1,0 +1,27 @@
+-- EduAxis: Power BI measures (synthetic data)
+Enrollments = COUNTROWS ( fact_enrollments )
+Students = DISTINCTCOUNT ( fact_enrollments[student_id] )
+Failure Rate = DIVIDE ( CALCULATE ( [Enrollments], fact_enrollments[is_failed] = 1 ), [Enrollments] )
+Pass Rate = 1 - [Failure Rate]
+Avg Final Grade = AVERAGE ( fact_enrollments[final_grade] )
+Avg Early Attendance = AVERAGE ( fact_enrollments[early_attendance_pct] )
+High or Critical Risk Share =
+    DIVIDE ( CALCULATE ( [Enrollments], fact_enrollments[risk_level] IN { "high", "critical" } ), [Enrollments] )
+Attendance Rate =
+    DIVIDE (
+        CALCULATE ( COUNTROWS ( fact_daily_attendance ), fact_daily_attendance[status] IN { "Present", "Late" } ),
+        COUNTROWS ( fact_daily_attendance )
+    )
+Late Submission Share =
+    DIVIDE (
+        CALCULATE ( COUNTROWS ( fact_assignment_submissions ), fact_assignment_submissions[hours_late] > 0 ),
+        COUNTROWS ( fact_assignment_submissions )
+    )
+Avg Assignment Score = AVERAGE ( fact_assignment_submissions[score] )
+Item Difficulty P =
+    DIVIDE (
+        CALCULATE ( COUNTROWS ( fact_quiz_item_responses ), fact_quiz_item_responses[is_correct] = 1 ),
+        COUNTROWS ( fact_quiz_item_responses )
+    )
+Intervention Improved Rate =
+    DIVIDE ( CALCULATE ( COUNTROWS ( fact_interventions ), fact_interventions[outcome_improved] = 1 ), COUNTROWS ( fact_interventions ) )

@@ -1,0 +1,66 @@
+table fact_quiz_item_responses
+	lineageTag: 7d3b5cd6-c6c4-48f5-ad78-3e1a229e8f20
+
+	column response_id
+		dataType: int64
+		lineageTag: ecbb8120-f390-43fb-ac49-dc6be8cba78f
+		summarizeBy: none
+		sourceColumn: response_id
+
+	column school_id
+		dataType: string
+		lineageTag: 9136fbb9-49be-405e-9abd-34124283502f
+		summarizeBy: none
+		sourceColumn: school_id
+
+	column student_id
+		dataType: string
+		lineageTag: d2c16abb-bb95-4a10-8bed-d488441a143b
+		summarizeBy: none
+		sourceColumn: student_id
+
+	column course_id
+		dataType: string
+		lineageTag: bf5dc523-7d86-46eb-a96f-90874ce77f04
+		summarizeBy: none
+		sourceColumn: course_id
+
+	column quiz_id
+		dataType: string
+		lineageTag: c5f83079-2b12-48cc-831c-84c9acf866a6
+		summarizeBy: none
+		sourceColumn: quiz_id
+
+	column question_id
+		dataType: string
+		lineageTag: 6d4ebdd7-dade-47ea-ac71-9821bcca22ae
+		summarizeBy: none
+		sourceColumn: question_id
+
+	column is_broken_item
+		dataType: int64
+		lineageTag: c08f54ff-1938-4ca6-a7ed-0f4fe119a8d7
+		summarizeBy: none
+		sourceColumn: is_broken_item
+
+	column is_correct
+		dataType: int64
+		lineageTag: 8a104f6e-c1e7-46dd-8e6a-b39d1dd123e8
+		summarizeBy: none
+		sourceColumn: is_correct
+
+	column time_spent_seconds
+		dataType: double
+		lineageTag: efab2106-8944-45a7-b7b3-b4d7166758cc
+		summarizeBy: none
+		sourceColumn: time_spent_seconds
+
+	partition fact_quiz_item_responses = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_quiz_item_responses.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumns(Promoted, {{"response_id", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"is_broken_item", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"is_correct", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"time_spent_seconds", each try Number.FromText(_, "en-US") otherwise null, type nullable number}})
+				in
+				    Typed

@@ -1,0 +1,66 @@
+table fact_interventions
+	lineageTag: 7b6d7c5a-0974-4dcc-b56d-834c80d2ad0a
+
+	column intervention_id
+		dataType: int64
+		lineageTag: abdb5457-e3ff-443e-bdea-96ba796243e3
+		summarizeBy: none
+		sourceColumn: intervention_id
+
+	column school_id
+		dataType: string
+		lineageTag: 3bcf64b8-3dc0-4d20-b5c2-434b160c4ba0
+		summarizeBy: none
+		sourceColumn: school_id
+
+	column student_id
+		dataType: string
+		lineageTag: 0e91cc57-59c1-49da-9e0c-62e37f888262
+		summarizeBy: none
+		sourceColumn: student_id
+
+	column course_id
+		dataType: string
+		lineageTag: d235d307-df12-436d-82f4-47be63f046b4
+		summarizeBy: none
+		sourceColumn: course_id
+
+	column term
+		dataType: string
+		lineageTag: d3216d9d-87f9-4652-a2bd-930c5746f370
+		summarizeBy: none
+		sourceColumn: term
+
+	column intervention_type
+		dataType: string
+		lineageTag: fec0fa36-ef75-436b-b32f-a9a8f8600f3f
+		summarizeBy: none
+		sourceColumn: intervention_type
+
+	column week_initiated
+		dataType: int64
+		lineageTag: 8bb4a893-5d98-48d0-9962-1b316c47294b
+		summarizeBy: none
+		sourceColumn: week_initiated
+
+	column compliance_rate
+		dataType: double
+		lineageTag: 1e8462d3-3297-4faa-826a-64067a93128b
+		summarizeBy: none
+		sourceColumn: compliance_rate
+
+	column outcome_improved
+		dataType: int64
+		lineageTag: da0ff9ec-929c-4a85-be56-fcfed6b8d878
+		summarizeBy: none
+		sourceColumn: outcome_improved
+
+	partition fact_interventions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_interventions.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumns(Promoted, {{"intervention_id", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"week_initiated", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"compliance_rate", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"outcome_improved", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}})
+				in
+				    Typed

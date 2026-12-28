@@ -1,0 +1,42 @@
+table dim_teachers
+	lineageTag: da9bd9d3-06cf-4e1f-9182-1075f7ac2793
+
+	column teacher_id
+		dataType: string
+		lineageTag: 55af1f1a-9cf4-44f9-955d-c26fbd70b865
+		summarizeBy: none
+		sourceColumn: teacher_id
+
+	column teacher_name
+		dataType: string
+		lineageTag: a60aa619-b4cf-4802-b73d-fc0e32ba2829
+		summarizeBy: none
+		sourceColumn: teacher_name
+
+	column department
+		dataType: string
+		lineageTag: 1a53a34f-936f-4381-baf5-16390916a6bd
+		summarizeBy: none
+		sourceColumn: department
+
+	column raw_leniency
+		dataType: double
+		lineageTag: 20698033-a651-491a-955a-15c13f18e488
+		summarizeBy: none
+		sourceColumn: raw_leniency
+
+	column true_value_add
+		dataType: double
+		lineageTag: 584b3bac-5642-45db-acd4-a749ab90f5b4
+		summarizeBy: none
+		sourceColumn: true_value_add
+
+	partition dim_teachers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_teachers.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumns(Promoted, {{"raw_leniency", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"true_value_add", each try Number.FromText(_, "en-US") otherwise null, type nullable number}})
+				in
+				    Typed

@@ -1,0 +1,8 @@
+// Tableau calculated fields (eduaxis-student-success-analytics)
+Enrollments:        COUNTD([enrollment_id])
+Failure Rate:       SUM([is_failed]) / COUNTD([enrollment_id])
+Pass Rate:          1 - [Failure Rate]
+High/Critical Risk: SUM(IF [risk_level]='high' OR [risk_level]='critical' THEN 1 ELSE 0 END) / COUNTD([enrollment_id])
+Attendance Band:    IF [early_attendance_pct] < 50 THEN '<50' ELSEIF [early_attendance_pct] < 70 THEN '50-70' ELSEIF [early_attendance_pct] < 90 THEN '70-90' ELSE '90+' END
+Item Difficulty P:  SUM([is_correct]) / COUNT([response_id])
+Relate facts to dim_students and dim_courses on student_id / course_id (Tableau relationships, not joins).

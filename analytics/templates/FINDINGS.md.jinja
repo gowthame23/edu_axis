@@ -1,0 +1,85 @@
+# EduAxis analytics: findings
+
+> **All data here is synthetic.** It comes from `scripts/seed_academic_data.py`, not from real students or teachers.
+> I built the generator with known patterns on purpose (a few broken quiz questions, a strict teacher who
+> teaches well, an easy grader who doesn't). The point is to check that my analysis finds those patterns.
+> So these results test the method. They are not facts about a real school. The planted patterns are listed
+> in `data/GROUND_TRUTH.md`.
+
+## The question
+
+Can we spot students who will fail early in the term (first 4 weeks)? And can we judge teachers and quiz
+questions fairly?
+
+## What I did
+
+1. **Made the data.** 3 made-up schools, **{{metrics.dataset.total_students}} students**, **{{metrics.dataset.total_enrollments}} course enrollments** over 4 terms.
+   Each student has a hidden "ability" score, and quiz answers depend on it and on how hard each question is.
+2. **Avoided the usual mistakes:**
+   - **No peeking at the future.** "Fail" means a final grade below 50. The model only sees the first 4 weeks.
+   - **New students in the test set.** Train and test are split by student (80/20), so the model is tested on students it has never seen.
+   - **Same student counted many times.** A student has several enrollments, so I also measured results per student (ICC = {{metrics.statistics.icc}}).
+   - **Fair teacher scores.** Teachers are compared on the final exam, not the final grade (which includes how easy they grade). I control for the student's early quiz average in their other courses and for course difficulty.
+   - **Bad quiz questions.** For each question: how many got it right, and whether strong students got it right more often than weak ones.
+   - **Fairness.** I compared false alarms across three student groups.
+
+## What I found
+
+### 1. Low attendance goes with failing
+
+- Per student, attendance and final grade are strongly linked (r = **{{metrics.statistics.attendance_grade_student_r}}**).
+- Students below 60% attendance fail far more often than everyone else. The full table by attendance band is in
+  `sql/outputs/01_attendance_vs_grades_correlation.csv`.
+
+### 2. The analysis finds the broken quiz questions
+
+{{metrics.psychometrics.flawed_questions_count}} questions were flagged:
+{% for q in metrics.psychometrics.flawed_questions %}
+- **`{{ q.question_id }}`**: right answers P = {{ q.p_val }}, strong-vs-weak score r = {{ q.r_pbis }} ({{ q.flaw }})
+{% endfor %}
+
+On the two questions with a negative score, strong students do *worse* than weak ones. That is the sign of a
+wrong answer key (Q_MTH101_03) or confusing wording (Q_CS101_02), which is what I planted.
+
+### 3. Pass rate is an unfair way to rank teachers
+
+- Ranked by raw pass rate, the easy graders come out on top.
+- Ranked by exam results (after the controls above), {{metrics.teacher_vam.0.teacher_name}} is first ({{metrics.teacher_vam.0.vam_effect_pts}} exam points above the average teacher) and {{metrics.teacher_vam.5.teacher_name}} is last ({{metrics.teacher_vam.5.vam_effect_pts}}).
+- **Check against the truth** (only possible because the data is made up): the ranking matches the planted teacher effects exactly (rank correlation {{metrics.teacher_vam_recovery_check.spearman_rank_corr_estimated_vs_true}}), and the average error is {{metrics.teacher_vam_recovery_check.mean_abs_error_pts}} points. Ranking by pass rate gets it badly wrong ({{metrics.teacher_vam_recovery_check.spearman_rank_corr_raw_pass_rate_vs_true}}).
+- The planted values in `GROUND_TRUTH.md` are raw (for example +8.5). The numbers here are relative to the average teacher, so they are lower by the average of all teachers (about 1.9 points).
+- A mistake I fixed: my first version used the final grade, which includes grading leniency, and it put the easiest graders on top. Switching to the exam score fixed it.
+
+### 4. Students at risk can be spotted early
+
+On {{metrics.early_warning_model.test_enrollments}} enrollments from students the model never saw:
+
+| Measure | Random forest |
+|---|---|
+| ROC-AUC | {{metrics.early_warning_model.random_forest.roc_auc}} |
+| PR-AUC | {{metrics.early_warning_model.random_forest.pr_auc}} |
+| Brier score | {{metrics.early_warning_model.random_forest.brier_score}} |
+| Precision / recall | {{metrics.early_warning_model.random_forest.precision}} / {{metrics.early_warning_model.random_forest.recall}} |
+
+A plain logistic regression does just as well (ROC-AUC {{metrics.early_warning_model.logistic_regression.roc_auc}}), so the simple model is enough.
+
+### 5. Fairness check
+
+| Group | False alarm rate | 95% range | Flagged vs Group A |
+|---|---|---|---|
+| A | {{metrics.fairness_audit.Group A.false_positive_rate}} | {{metrics.fairness_audit.Group A.fpr_95_ci.0}} to {{metrics.fairness_audit.Group A.fpr_95_ci.1}} | 1.0 |
+| B | {{metrics.fairness_audit.Group B.false_positive_rate}} | {{metrics.fairness_audit.Group B.fpr_95_ci.0}} to {{metrics.fairness_audit.Group B.fpr_95_ci.1}} | {{metrics.fairness_audit.Group B.disparate_impact_ratio}} |
+| C | {{metrics.fairness_audit.Group C.false_positive_rate}} | {{metrics.fairness_audit.Group C.fpr_95_ci.0}} to {{metrics.fairness_audit.Group C.fpr_95_ci.1}} | {{metrics.fairness_audit.Group C.disparate_impact_ratio}} |
+
+Group C gets flagged more, mostly because more of its students fail in the data ({{metrics.fairness_audit.Group C.failure_rate_pct}}% vs {{metrics.fairness_audit.Group A.failure_rate_pct}}%).
+False alarms are still higher for C than for A. Separate thresholds per group might narrow that gap, but I did not build or test that.
+
+## What I would suggest (if real data showed the same)
+
+1. Reach out to flagged students during the term, using the first-4-week signals, instead of waiting for midterms.
+2. Check quiz questions automatically. If strong students do worse on a question than weak ones, review it before marks are final.
+3. Don't rank teachers by raw pass rate.
+
+## Limits
+
+- The data is made up, so the results show that the method works, not how real students behave.
+- The groups are made-up labels, so the fairness check shows how to run the check, not a real bias finding.

@@ -1,0 +1,47 @@
+relationship c8422a38-a343-4514-896b-01a3f536bb92
+	fromColumn: fact_enrollments.student_id
+	toColumn: dim_students.student_id
+
+relationship 7d29343c-ca33-48ac-b24a-8a6b8ef98582
+	fromColumn: fact_enrollments.course_id
+	toColumn: dim_courses.course_id
+
+relationship 7b1e797d-7e01-4538-802d-b7a7f42cbcac
+	fromColumn: dim_courses.teacher_id
+	toColumn: dim_teachers.teacher_id
+
+relationship 769c2683-48de-4a25-afb8-c59b6af81d4a
+	fromColumn: dim_students.school_id
+	toColumn: dim_schools.school_id
+
+relationship 44c4c222-6752-4f03-aa3d-10180daa5e71
+	fromColumn: fact_assignment_submissions.student_id
+	toColumn: dim_students.student_id
+
+relationship 98bc5d50-6c6f-471a-8be5-2ff73c3f190b
+	fromColumn: fact_assignment_submissions.course_id
+	toColumn: dim_courses.course_id
+
+relationship 038edfe6-d18b-4603-a504-bf52d322b8d9
+	fromColumn: fact_daily_attendance.student_id
+	toColumn: dim_students.student_id
+
+relationship 3b4d8131-82fe-4213-af84-0a51ca5595b8
+	fromColumn: fact_daily_attendance.course_id
+	toColumn: dim_courses.course_id
+
+relationship 1cdfb5e0-2b4a-4a6c-be37-cb01ed802866
+	fromColumn: fact_quiz_item_responses.student_id
+	toColumn: dim_students.student_id
+
+relationship e497d5c6-764e-4e35-9aac-abbecc5ce530
+	fromColumn: fact_quiz_item_responses.course_id
+	toColumn: dim_courses.course_id
+
+relationship 62d30fdb-1cc5-4b4d-9541-15366e1f62d8
+	fromColumn: fact_interventions.student_id
+	toColumn: dim_students.student_id
+
+relationship 617ffe6b-dbfd-4fd8-9e7a-8e665964eeda
+	fromColumn: fact_interventions.course_id
+	toColumn: dim_courses.course_id

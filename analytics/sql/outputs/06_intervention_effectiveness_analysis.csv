@@ -1,0 +1,9 @@
+intervention_type,compliance_bracket,total_students_assigned,mean_final_grade,recovery_rate_pct,final_failure_rate_pct
+1-on-1 Tutoring,Low Compliance (<70%),167,51.2,0.0,41.3
+1-on-1 Tutoring,High Compliance (>=70%),275,50.4,46.5,45.8
+Academic Counseling,Low Compliance (<70%),170,51.2,0.0,40.6
+Academic Counseling,High Compliance (>=70%),260,50.1,43.5,49.6
+Peer Mentoring,Low Compliance (<70%),190,52.1,0.0,41.6
+Peer Mentoring,High Compliance (>=70%),298,52.1,49.0,42.3
+Supplemental Instruction,Low Compliance (<70%),183,52.7,0.0,41.0
+Supplemental Instruction,High Compliance (>=70%),283,50.9,44.9,46.6

@@ -1,0 +1,4 @@
+submission_discipline_tier,total_enrollments,mean_assignment_score,mean_exam_score,mean_final_grade,failure_rate_pct
+0% Late (On-Time Submissions),10585,77.2,75.2,76.4,3.8
+50% Late Submissions,7483,63.3,67.1,66.7,13.1
+100% Late Submissions,1932,49.7,60.1,57.6,30.7

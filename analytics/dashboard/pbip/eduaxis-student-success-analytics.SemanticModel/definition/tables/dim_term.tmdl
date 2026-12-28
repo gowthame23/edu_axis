@@ -1,0 +1,44 @@
+table dim_term
+	lineageTag: 25d0e526-7fef-43a3-8b42-98cd4dd2845a
+
+	column term_id
+		dataType: string
+		lineageTag: aa95b63e-d232-4837-bd73-5899d1882c74
+		summarizeBy: none
+		sourceColumn: term_id
+
+	column term_name
+		dataType: string
+		lineageTag: df698521-d32e-4588-9414-7397cf909116
+		summarizeBy: none
+		sourceColumn: term_name
+
+	column start_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0edec4f4-b9e6-48cf-884a-d4303f6e963f
+		summarizeBy: none
+		sourceColumn: start_date
+
+	column end_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 216a2c71-2240-4d76-a3b8-a1db7d8e9127
+		summarizeBy: none
+		sourceColumn: end_date
+
+	column academic_year
+		dataType: string
+		lineageTag: 060dc2c6-c0b0-46a2-8f12-0da7f84be09d
+		summarizeBy: none
+		sourceColumn: academic_year
+
+	partition dim_term = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_term.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumns(Promoted, {{"start_date", each try Date.FromText(_, [Culture="en-US"]) otherwise null, type nullable date}, {"end_date", each try Date.FromText(_, [Culture="en-US"]) otherwise null, type nullable date}})
+				in
+				    Typed

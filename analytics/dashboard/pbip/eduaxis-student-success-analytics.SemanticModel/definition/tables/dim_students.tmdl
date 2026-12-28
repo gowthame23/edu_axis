@@ -1,0 +1,60 @@
+table dim_students
+	lineageTag: 4c3db3b7-da0f-4eea-acc3-ae865cffa9c3
+
+	column student_id
+		dataType: string
+		lineageTag: dfc7d0fd-47bf-45ab-8a50-9f739e3f8722
+		summarizeBy: none
+		sourceColumn: student_id
+
+	column school_id
+		dataType: string
+		lineageTag: 2b40268c-f77c-4a9e-bdf2-bd956f97c404
+		summarizeBy: none
+		sourceColumn: school_id
+
+	column full_name
+		dataType: string
+		lineageTag: b1cf91cd-7534-4b87-bd51-1638bff8e158
+		summarizeBy: none
+		sourceColumn: full_name
+
+	column demographic_group
+		dataType: string
+		lineageTag: 6daba4ab-4da9-45b7-a5f4-3e8d0b296124
+		summarizeBy: none
+		sourceColumn: demographic_group
+
+	column is_first_gen
+		dataType: int64
+		lineageTag: 88e85436-f76c-4b09-a7be-61a4ba438884
+		summarizeBy: none
+		sourceColumn: is_first_gen
+
+	column financial_aid
+		dataType: int64
+		lineageTag: 4545cb64-d486-486d-9f34-ab72e5418729
+		summarizeBy: none
+		sourceColumn: financial_aid
+
+	column latent_ability
+		dataType: double
+		lineageTag: 883097bc-b76f-4e58-89b1-27a606e5349d
+		summarizeBy: none
+		sourceColumn: latent_ability
+
+	column cohort
+		dataType: string
+		lineageTag: b8a3c550-4a23-4ee5-93aa-8bd35be01d18
+		summarizeBy: none
+		sourceColumn: cohort
+
+	partition dim_students = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_students.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumns(Promoted, {{"is_first_gen", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"financial_aid", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"latent_ability", each try Number.FromText(_, "en-US") otherwise null, type nullable number}})
+				in
+				    Typed

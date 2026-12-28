@@ -1,0 +1,60 @@
+table fact_assignment_submissions
+	lineageTag: 01054281-0774-4f4b-bf20-1f9e4650049c
+
+	column submission_id
+		dataType: int64
+		lineageTag: 3ed67580-d668-457d-a2a2-1b8873e1e7df
+		summarizeBy: none
+		sourceColumn: submission_id
+
+	column school_id
+		dataType: string
+		lineageTag: 589a3183-6301-4918-8e46-0258bc4ab2db
+		summarizeBy: none
+		sourceColumn: school_id
+
+	column student_id
+		dataType: string
+		lineageTag: a125eec7-43da-425c-aa98-3c5a3f5ceecd
+		summarizeBy: none
+		sourceColumn: student_id
+
+	column course_id
+		dataType: string
+		lineageTag: dc901fd7-d3b6-44d4-ae1d-ff07a03f6a49
+		summarizeBy: none
+		sourceColumn: course_id
+
+	column assignment_id
+		dataType: string
+		lineageTag: dc40e17f-f74c-4fd9-9ac4-20cce8eff789
+		summarizeBy: none
+		sourceColumn: assignment_id
+
+	column week_number
+		dataType: int64
+		lineageTag: 8ee5f1c7-6300-4135-b472-09087ba0966a
+		summarizeBy: none
+		sourceColumn: week_number
+
+	column hours_late
+		dataType: double
+		lineageTag: ff7df550-9806-4cef-8713-9f087edaaaff
+		summarizeBy: none
+		sourceColumn: hours_late
+
+	column score
+		dataType: double
+		lineageTag: 31e6f863-d44a-4f8e-b914-6250312c8b11
+		summarizeBy: none
+		sourceColumn: score
+
+	partition fact_assignment_submissions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_assignment_submissions.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumns(Promoted, {{"submission_id", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"week_number", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"hours_late", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"score", each try Number.FromText(_, "en-US") otherwise null, type nullable number}})
+				in
+				    Typed

@@ -1,0 +1,7 @@
+teacher_id,teacher_name,department,raw_leniency,true_value_add
+TCH_01,Dr. Aris Thorne,Mathematics,-8.0,8.5
+TCH_02,Prof. Elena Rostova,Computer Science,0.0,3.0
+TCH_03,Dr. Marcus Vance,Natural Sciences,-3.0,1.5
+TCH_04,Ms. Sarah Jenkins,Humanities,4.0,0.5
+TCH_05,Prof. David Chen,Business & Economics,10.0,-6.2
+TCH_06,Dr. Priya Nair,Computer Science,1.0,4.0

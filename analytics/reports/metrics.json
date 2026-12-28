@@ -1,0 +1,159 @@
+{
+  "dataset": {
+    "type": "SYNTHETIC DATA",
+    "total_students": 5000,
+    "total_enrollments": 20000,
+    "schools_count": 3,
+    "terms_count": 4,
+    "overall_failure_rate_pct": 9.88
+  },
+  "statistics": {
+    "attendance_grade_naive_r": 0.7522,
+    "attendance_grade_student_r": 0.9242,
+    "icc": 0.843
+  },
+  "psychometrics": {
+    "total_questions": 50,
+    "flawed_questions_count": 3,
+    "flawed_questions": [
+      {
+        "question_id": "Q_CS101_02",
+        "p_val": 0.429,
+        "r_pbis": -0.222,
+        "flaw": "FLAW: Negative Discrimination (Keying Error)"
+      },
+      {
+        "question_id": "Q_MTH101_03",
+        "p_val": 0.441,
+        "r_pbis": -0.269,
+        "flaw": "FLAW: Negative Discrimination (Keying Error)"
+      },
+      {
+        "question_id": "Q_PHY101_05",
+        "p_val": 0.081,
+        "r_pbis": 0.088,
+        "flaw": "FLAW: Extreme Difficulty (P < 0.15)"
+      }
+    ]
+  },
+  "teacher_vam": [
+    {
+      "teacher_name": "Dr. Aris Thorne",
+      "department": "Mathematics",
+      "raw_pass_rate_pct": 83.4,
+      "raw_rank": 5,
+      "vam_effect_pts": 6.81,
+      "adjusted_rank": 1,
+      "rank_change": 4
+    },
+    {
+      "teacher_name": "Dr. Priya Nair",
+      "department": "Computer Science",
+      "raw_pass_rate_pct": 91.4,
+      "raw_rank": 4,
+      "vam_effect_pts": 2.02,
+      "adjusted_rank": 2,
+      "rank_change": 2
+    },
+    {
+      "teacher_name": "Prof. Elena Rostova",
+      "department": "Computer Science",
+      "raw_pass_rate_pct": 94.8,
+      "raw_rank": 3,
+      "vam_effect_pts": 1.4,
+      "adjusted_rank": 3,
+      "rank_change": 0
+    },
+    {
+      "teacher_name": "Dr. Marcus Vance",
+      "department": "Natural Sciences",
+      "raw_pass_rate_pct": 82.2,
+      "raw_rank": 6,
+      "vam_effect_pts": -0.57,
+      "adjusted_rank": 4,
+      "rank_change": 2
+    },
+    {
+      "teacher_name": "Ms. Sarah Jenkins",
+      "department": "Humanities",
+      "raw_pass_rate_pct": 96.1,
+      "raw_rank": 1,
+      "vam_effect_pts": -1.28,
+      "adjusted_rank": 5,
+      "rank_change": -4
+    },
+    {
+      "teacher_name": "Prof. David Chen",
+      "department": "Business & Economics",
+      "raw_pass_rate_pct": 95.9,
+      "raw_rank": 2,
+      "vam_effect_pts": -8.38,
+      "adjusted_rank": 6,
+      "rank_change": -4
+    }
+  ],
+  "teacher_vam_recovery_check": {
+    "spearman_rank_corr_estimated_vs_true": 1.0,
+    "spearman_rank_corr_raw_pass_rate_vs_true": -0.6,
+    "mean_abs_error_pts": 0.19,
+    "outcome": "final_exam_score",
+    "controls": [
+      "prior_ability (mean early-quiz score in the student's other courses)",
+      "course_difficulty"
+    ],
+    "enrollments_used": 20000
+  },
+  "early_warning_model": {
+    "split_type": "GroupShuffleSplit (Grouped by student_id, 20% Cold-Start)",
+    "train_enrollments": 16000,
+    "test_enrollments": 4000,
+    "logistic_regression": {
+      "roc_auc": 0.9583
+    },
+    "random_forest": {
+      "roc_auc": 0.9563,
+      "pr_auc": 0.732,
+      "brier_score": 0.0483,
+      "precision": 0.7178,
+      "recall": 0.5625,
+      "f1_score": 0.6307
+    }
+  },
+  "fairness_audit": {
+    "Group A": {
+      "total_samples": 2488,
+      "failure_rate_pct": 8.44,
+      "selection_rate": 0.0619,
+      "false_positive_rate": 0.0189,
+      "fpr_95_ci": [
+        0.014,
+        0.0253
+      ],
+      "true_positive_rate": 0.5286
+    },
+    "Group B": {
+      "total_samples": 1080,
+      "failure_rate_pct": 12.22,
+      "selection_rate": 0.1028,
+      "false_positive_rate": 0.0359,
+      "fpr_95_ci": [
+        0.0258,
+        0.0497
+      ],
+      "true_positive_rate": 0.5833,
+      "disparate_impact_ratio": 1.661
+    },
+    "Group C": {
+      "total_samples": 432,
+      "failure_rate_pct": 17.13,
+      "selection_rate": 0.1412,
+      "false_positive_rate": 0.0419,
+      "fpr_95_ci": [
+        0.0256,
+        0.068
+      ],
+      "true_positive_rate": 0.6216,
+      "disparate_impact_ratio": 2.281
+    }
+  }
+}

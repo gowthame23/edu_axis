@@ -1,0 +1,144 @@
+table fact_enrollments
+	lineageTag: 6be02e81-eb84-4f61-bfe3-4399b70c36cb
+
+	measure 'Enrollments' = COUNTROWS ( fact_enrollments )
+		formatString: #,0
+		lineageTag: cf7ce41b-6a05-466c-bab3-6778a8fbcc64
+
+	measure 'Students' = DISTINCTCOUNT ( fact_enrollments[student_id] )
+		formatString: #,0
+		lineageTag: 79cc84ec-00d4-49bf-84c5-c0e0f5dacf2c
+
+	measure 'Failure Rate' = DIVIDE ( CALCULATE ( [Enrollments], fact_enrollments[is_failed] = 1 ), [Enrollments] )
+		formatString: 0.0%
+		lineageTag: 2fc71e41-34e3-4c51-aca3-a9e288c7f79f
+
+	measure 'Pass Rate' = 1 - [Failure Rate]
+		formatString: 0.0%
+		lineageTag: 3e00b180-c8c7-4740-b9b5-eea01db86e6d
+
+	measure 'Avg Final Grade' = AVERAGE ( fact_enrollments[final_grade] )
+		formatString: #,0.00
+		lineageTag: 060b6b27-4845-4b64-8612-273de49d0848
+
+	measure 'Avg Early Attendance' = AVERAGE ( fact_enrollments[early_attendance_pct] )
+		formatString: #,0.00
+		lineageTag: 7146cf60-7a0c-458c-a962-a4f0dc97cac4
+
+	measure 'High or Critical Risk Share' = DIVIDE ( CALCULATE ( [Enrollments], fact_enrollments[risk_level] IN { "high", "critical" } ), [Enrollments] )
+		formatString: 0.0%
+		lineageTag: 81e347f1-15c3-4a02-a2fb-670367f4fe1e
+
+	measure 'Attendance Rate' = DIVIDE ( CALCULATE ( COUNTROWS ( fact_daily_attendance ), fact_daily_attendance[status] IN { "Present", "Late" } ), COUNTROWS ( fact_daily_attendance ) )
+		formatString: 0.0%
+		lineageTag: 731c45e8-784d-44a3-a540-30fb71aab20b
+
+	measure 'Late Submission Share' = DIVIDE ( CALCULATE ( COUNTROWS ( fact_assignment_submissions ), fact_assignment_submissions[hours_late] > 0 ), COUNTROWS ( fact_assignment_submissions ) )
+		formatString: 0.0%
+		lineageTag: 86205194-e0dc-4f12-b588-a5c5d33ac31a
+
+	measure 'Avg Assignment Score' = AVERAGE ( fact_assignment_submissions[score] )
+		formatString: #,0.00
+		lineageTag: 37150245-8eff-4e71-9444-ab4223136a57
+
+	measure 'Item Difficulty P' = DIVIDE ( CALCULATE ( COUNTROWS ( fact_quiz_item_responses ), fact_quiz_item_responses[is_correct] = 1 ), COUNTROWS ( fact_quiz_item_responses ) )
+		formatString: #,0.00
+		lineageTag: 25bc0058-eb29-495f-b992-ea665c994ff1
+
+	measure 'Intervention Improved Rate' = DIVIDE ( CALCULATE ( COUNTROWS ( fact_interventions ), fact_interventions[outcome_improved] = 1 ), COUNTROWS ( fact_interventions ) )
+		formatString: 0.0%
+		lineageTag: 42a9a7d8-d8ba-4947-98bf-94395ea144a0
+
+	column enrollment_id
+		dataType: string
+		lineageTag: d242ecc3-3b67-425a-82e9-a72bb3be38ae
+		summarizeBy: none
+		sourceColumn: enrollment_id
+
+	column student_id
+		dataType: string
+		lineageTag: bace8dfd-5775-4061-b8a7-1576da95c080
+		summarizeBy: none
+		sourceColumn: student_id
+
+	column school_id
+		dataType: string
+		lineageTag: 9e69c92f-c551-4154-8e98-6142bf00e65d
+		summarizeBy: none
+		sourceColumn: school_id
+
+	column course_id
+		dataType: string
+		lineageTag: c995cb5b-a76d-42f8-bef5-190ef8dcc334
+		summarizeBy: none
+		sourceColumn: course_id
+
+	column term
+		dataType: string
+		lineageTag: 1d1df09d-e6bd-4455-92ef-9c9349fef571
+		summarizeBy: none
+		sourceColumn: term
+
+	column early_attendance_pct
+		dataType: double
+		lineageTag: 8118c227-4297-4991-889a-56c890acff8f
+		summarizeBy: none
+		sourceColumn: early_attendance_pct
+
+	column early_quiz_avg
+		dataType: double
+		lineageTag: 514f11ed-7256-4b4f-8071-f099615d3c83
+		summarizeBy: none
+		sourceColumn: early_quiz_avg
+
+	column early_late_submission_rate
+		dataType: double
+		lineageTag: 9c470f9f-11c7-4637-b5a4-83ae9b1d03eb
+		summarizeBy: none
+		sourceColumn: early_late_submission_rate
+
+	column total_attendance_pct
+		dataType: double
+		lineageTag: ec961c66-4ad3-452e-b57c-f17728e2870f
+		summarizeBy: none
+		sourceColumn: total_attendance_pct
+
+	column final_assignment_score
+		dataType: double
+		lineageTag: f3ef50d5-e930-47bf-91a6-16a3eadc1260
+		summarizeBy: none
+		sourceColumn: final_assignment_score
+
+	column final_exam_score
+		dataType: double
+		lineageTag: cede2e76-10e2-4568-880e-5922eb29a53b
+		summarizeBy: none
+		sourceColumn: final_exam_score
+
+	column final_grade
+		dataType: double
+		lineageTag: da6ec255-0046-4483-9341-71bcc2c5f654
+		summarizeBy: none
+		sourceColumn: final_grade
+
+	column is_failed
+		dataType: int64
+		lineageTag: 4e2cddd5-8671-420b-bba9-8bd2c8d5e034
+		summarizeBy: none
+		sourceColumn: is_failed
+
+	column risk_level
+		dataType: string
+		lineageTag: fa23880f-f97f-4814-98a5-551ffe9935ff
+		summarizeBy: none
+		sourceColumn: risk_level
+
+	partition fact_enrollments = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_enrollments.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumns(Promoted, {{"early_attendance_pct", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"early_quiz_avg", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"early_late_submission_rate", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"total_attendance_pct", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"final_assignment_score", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"final_exam_score", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"final_grade", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"is_failed", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}})
+				in
+				    Typed

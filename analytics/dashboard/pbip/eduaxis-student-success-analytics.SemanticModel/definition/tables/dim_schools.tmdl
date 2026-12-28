@@ -1,0 +1,24 @@
+table dim_schools
+	lineageTag: 5aea99a1-da46-496a-8eca-2a8ed68dfb46
+
+	column school_id
+		dataType: string
+		lineageTag: 41c98bf8-8626-4945-8b08-d1b27fa761ea
+		summarizeBy: none
+		sourceColumn: school_id
+
+	column school_name
+		dataType: string
+		lineageTag: 1c0d53df-9696-465c-aacf-c9b415ff7187
+		summarizeBy: none
+		sourceColumn: school_name
+
+	partition dim_schools = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_schools.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumns(Promoted, {})
+				in
+				    Typed
