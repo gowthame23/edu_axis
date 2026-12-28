@@ -12,8 +12,6 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
-      - key: CSRF_SECRET
-        generateValue: true
       - key: REDIS_ENABLED
         value: "false"
       - key: SOLR_ENABLED
