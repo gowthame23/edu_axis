@@ -10,15 +10,15 @@ vi.mock('../models/User.js', () => ({
     findOne: vi.fn(),
     findById: vi.fn(),
     create: vi.fn(),
-    exists: vi.fn()
-  }
+    exists: vi.fn(),
+  },
 }));
 
 vi.mock('../models/School.js', () => ({
   default: {
     findOne: vi.fn(),
-    findById: vi.fn()
-  }
+    findById: vi.fn(),
+  },
 }));
 
 const createRes = () => {
@@ -64,7 +64,9 @@ describe('Authentication Controller & Middleware', () => {
     });
 
     it('rejects registration with short password (< 6 chars)', async () => {
-      const req = { body: { name: 'Alice', email: 'alice@test.edu', password: '123' } };
+      const req = {
+        body: { name: 'Alice', email: 'alice@test.edu', password: '123' },
+      };
       const res = createRes();
 
       await register(req, res);
@@ -75,8 +77,16 @@ describe('Authentication Controller & Middleware', () => {
     });
 
     it('rejects registration if user already exists', async () => {
-      User.findOne = vi.fn().mockResolvedValue({ _id: 'existing-id', email: 'alice@test.edu' });
-      const req = { body: { name: 'Alice', email: 'alice@test.edu', password: 'password123' } };
+      User.findOne = vi
+        .fn()
+        .mockResolvedValue({ _id: 'existing-id', email: 'alice@test.edu' });
+      const req = {
+        body: {
+          name: 'Alice',
+          email: 'alice@test.edu',
+          password: 'password123',
+        },
+      };
       const res = createRes();
 
       await register(req, res);
@@ -87,20 +97,37 @@ describe('Authentication Controller & Middleware', () => {
 
     it('blocks public registration of admin or superadmin roles', async () => {
       User.findOne = vi.fn().mockResolvedValue(null);
-      const req = { body: { name: 'Admin', email: 'admin@test.edu', password: 'password123', role: 'admin' } };
+      const req = {
+        body: {
+          name: 'Admin',
+          email: 'admin@test.edu',
+          password: 'password123',
+          role: 'admin',
+        },
+      };
       const res = createRes();
 
       await register(req, res);
 
       expect(res.status).toHaveBeenCalledWith(403);
-      expect(res.body.message).toContain('cannot be created through public registration');
+      expect(res.body.message).toContain(
+        'cannot be created through public registration',
+      );
     });
 
     it('rejects registration if school cannot be determined', async () => {
       User.findOne = vi.fn().mockResolvedValue(null);
       School.findOne = vi.fn().mockResolvedValue(null);
 
-      const req = { body: { name: 'Student', email: 'student@unknown.com', password: 'password123', role: 'student', grade: '10' } };
+      const req = {
+        body: {
+          name: 'Student',
+          email: 'student@unknown.com',
+          password: 'password123',
+          role: 'student',
+          grade: '10',
+        },
+      };
       const res = createRes();
 
       await register(req, res);
@@ -111,9 +138,20 @@ describe('Authentication Controller & Middleware', () => {
 
     it('rejects registration if school is inactive', async () => {
       User.findOne = vi.fn().mockResolvedValue(null);
-      School.findOne = vi.fn().mockResolvedValue({ _id: 'sch-1', status: 'suspended', code: 'SCH1' });
+      School.findOne = vi
+        .fn()
+        .mockResolvedValue({ _id: 'sch-1', status: 'suspended', code: 'SCH1' });
 
-      const req = { body: { name: 'Student', email: 'student@sch1.edu', password: 'password123', role: 'student', schoolCode: 'SCH1', grade: '10' } };
+      const req = {
+        body: {
+          name: 'Student',
+          email: 'student@sch1.edu',
+          password: 'password123',
+          role: 'student',
+          schoolCode: 'SCH1',
+          grade: '10',
+        },
+      };
       const res = createRes();
 
       await register(req, res);
@@ -124,8 +162,10 @@ describe('Authentication Controller & Middleware', () => {
 
     it('successfully registers student and sets auth cookie', async () => {
       User.findOne = vi.fn().mockResolvedValue(null);
-      School.findOne = vi.fn().mockResolvedValue({ _id: 'sch-1', status: 'active', code: 'SCH1' });
-      
+      School.findOne = vi
+        .fn()
+        .mockResolvedValue({ _id: 'sch-1', status: 'active', code: 'SCH1' });
+
       const fakeUser = {
         _id: 'user-1',
         name: 'Student One',
@@ -134,13 +174,27 @@ describe('Authentication Controller & Middleware', () => {
         schoolId: 'sch-1',
         grade: '10',
         generateAuthToken: vi.fn().mockReturnValue('mocked-jwt-token'),
-        toJSON: vi.fn().mockReturnValue({ _id: 'user-1', name: 'Student One', email: 'student@sch1.edu', role: 'student' })
+        toJSON: vi
+          .fn()
+          .mockReturnValue({
+            _id: 'user-1',
+            name: 'Student One',
+            email: 'student@sch1.edu',
+            role: 'student',
+          }),
       };
       User.create = vi.fn().mockResolvedValue(fakeUser);
 
       const req = {
-        body: { name: 'Student One', email: 'student@sch1.edu', password: 'password123', role: 'student', grade: '10', schoolCode: 'SCH1' },
-        headers: {}
+        body: {
+          name: 'Student One',
+          email: 'student@sch1.edu',
+          password: 'password123',
+          role: 'student',
+          grade: '10',
+          schoolCode: 'SCH1',
+        },
+        headers: {},
       };
       const res = createRes();
 
@@ -149,7 +203,11 @@ describe('Authentication Controller & Middleware', () => {
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.body.success).toBe(true);
       expect(res.body.token).toBe('mocked-jwt-token');
-      expect(res.cookie).toHaveBeenCalledWith('authToken', 'mocked-jwt-token', expect.any(Object));
+      expect(res.cookie).toHaveBeenCalledWith(
+        'authToken',
+        'mocked-jwt-token',
+        expect.any(Object),
+      );
     });
 
     it('register with client-supplied schoolId and no valid school code or domain returns 400 and creates no user', async () => {
@@ -164,8 +222,8 @@ describe('Authentication Controller & Middleware', () => {
           password: 'password123',
           role: 'student',
           grade: '10',
-          schoolId: 'victim-school-id'
-        }
+          schoolId: 'victim-school-id',
+        },
       };
       const res = createRes();
 
@@ -177,9 +235,15 @@ describe('Authentication Controller & Middleware', () => {
       expect(User.create).not.toHaveBeenCalled();
     });
 
-    it('register with valid schoolCode works and user gets that school\'s id', async () => {
+    it("register with valid schoolCode works and user gets that school's id", async () => {
       User.findOne = vi.fn().mockResolvedValue(null);
-      School.findOne = vi.fn().mockResolvedValue({ _id: 'school-123', code: 'VALIDCODE', status: 'active' });
+      School.findOne = vi
+        .fn()
+        .mockResolvedValue({
+          _id: 'school-123',
+          code: 'VALIDCODE',
+          status: 'active',
+        });
       User.create = vi.fn().mockResolvedValue({
         _id: 'user-new',
         name: 'Student',
@@ -188,7 +252,9 @@ describe('Authentication Controller & Middleware', () => {
         schoolId: 'school-123',
         grade: '10',
         generateAuthToken: vi.fn().mockReturnValue('tok'),
-        toJSON: vi.fn().mockReturnValue({ _id: 'user-new', schoolId: 'school-123' })
+        toJSON: vi
+          .fn()
+          .mockReturnValue({ _id: 'user-new', schoolId: 'school-123' }),
       });
 
       const req = {
@@ -198,23 +264,31 @@ describe('Authentication Controller & Middleware', () => {
           password: 'password123',
           role: 'student',
           grade: '10',
-          schoolCode: 'VALIDCODE'
+          schoolCode: 'VALIDCODE',
         },
-        headers: {}
+        headers: {},
       };
       const res = createRes();
 
       await register(req, res);
 
       expect(res.status).toHaveBeenCalledWith(201);
-      expect(User.create).toHaveBeenCalledWith(expect.objectContaining({
-        schoolId: 'school-123'
-      }));
+      expect(User.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          schoolId: 'school-123',
+        }),
+      );
     });
 
     it('register with valid schoolCode AND a different client-supplied schoolId gets the school matching the code, NEVER the supplied schoolId', async () => {
       User.findOne = vi.fn().mockResolvedValue(null);
-      School.findOne = vi.fn().mockResolvedValue({ _id: 'real-school-456', code: 'SCH456', status: 'active' });
+      School.findOne = vi
+        .fn()
+        .mockResolvedValue({
+          _id: 'real-school-456',
+          code: 'SCH456',
+          status: 'active',
+        });
       User.create = vi.fn().mockResolvedValue({
         _id: 'user-new',
         name: 'Student',
@@ -223,7 +297,9 @@ describe('Authentication Controller & Middleware', () => {
         schoolId: 'real-school-456',
         grade: '10',
         generateAuthToken: vi.fn().mockReturnValue('tok'),
-        toJSON: vi.fn().mockReturnValue({ _id: 'user-new', schoolId: 'real-school-456' })
+        toJSON: vi
+          .fn()
+          .mockReturnValue({ _id: 'user-new', schoolId: 'real-school-456' }),
       });
 
       const req = {
@@ -234,21 +310,25 @@ describe('Authentication Controller & Middleware', () => {
           role: 'student',
           grade: '10',
           schoolCode: 'SCH456',
-          schoolId: 'attacker-chosen-school-id'
+          schoolId: 'attacker-chosen-school-id',
         },
-        headers: {}
+        headers: {},
       };
       const res = createRes();
 
       await register(req, res);
 
       expect(res.status).toHaveBeenCalledWith(201);
-      expect(User.create).toHaveBeenCalledWith(expect.objectContaining({
-        schoolId: 'real-school-456'
-      }));
-      expect(User.create).not.toHaveBeenCalledWith(expect.objectContaining({
-        schoolId: 'attacker-chosen-school-id'
-      }));
+      expect(User.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          schoolId: 'real-school-456',
+        }),
+      );
+      expect(User.create).not.toHaveBeenCalledWith(
+        expect.objectContaining({
+          schoolId: 'attacker-chosen-school-id',
+        }),
+      );
     });
 
     it('register as superadmin through public route is still blocked/handled exactly as before', async () => {
@@ -260,8 +340,8 @@ describe('Authentication Controller & Middleware', () => {
           name: 'Hacker Superadmin',
           email: 'hacker@super.com',
           password: 'password123',
-          role: 'superadmin'
-        }
+          role: 'superadmin',
+        },
       };
       const res = createRes();
 
@@ -269,7 +349,9 @@ describe('Authentication Controller & Middleware', () => {
 
       expect(res.status).toHaveBeenCalledWith(403);
       expect(res.body.success).toBe(false);
-      expect(res.body.message).toContain('Admin accounts cannot be created through public registration');
+      expect(res.body.message).toContain(
+        'Admin accounts cannot be created through public registration',
+      );
       expect(User.create).not.toHaveBeenCalled();
     });
   });
@@ -287,7 +369,9 @@ describe('Authentication Controller & Middleware', () => {
 
     it('rejects login when user does not exist', async () => {
       User.findOne = vi.fn().mockResolvedValue(null);
-      const req = { body: { email: 'nonexistent@test.com', password: 'password123' } };
+      const req = {
+        body: { email: 'nonexistent@test.com', password: 'password123' },
+      };
       const res = createRes();
 
       await login(req, res);
@@ -302,12 +386,16 @@ describe('Authentication Controller & Middleware', () => {
         email: 'user@school.com',
         role: 'student',
         schoolId: 'sch-1',
-        comparePassword: vi.fn().mockResolvedValue(false)
+        comparePassword: vi.fn().mockResolvedValue(false),
       };
       User.findOne = vi.fn().mockResolvedValue(mockUser);
-      School.findById = vi.fn().mockResolvedValue({ _id: 'sch-1', status: 'active' });
+      School.findById = vi
+        .fn()
+        .mockResolvedValue({ _id: 'sch-1', status: 'active' });
 
-      const req = { body: { email: 'user@school.com', password: 'wrongpassword' } };
+      const req = {
+        body: { email: 'user@school.com', password: 'wrongpassword' },
+      };
       const res = createRes();
 
       await login(req, res);
@@ -323,12 +411,16 @@ describe('Authentication Controller & Middleware', () => {
         role: 'student',
         schoolId: 'sch-1',
         status: 'deactivated',
-        comparePassword: vi.fn().mockResolvedValue(true)
+        comparePassword: vi.fn().mockResolvedValue(true),
       };
       User.findOne = vi.fn().mockResolvedValue(mockUser);
-      School.findById = vi.fn().mockResolvedValue({ _id: 'sch-1', status: 'active' });
+      School.findById = vi
+        .fn()
+        .mockResolvedValue({ _id: 'sch-1', status: 'active' });
 
-      const req = { body: { email: 'user@school.com', password: 'correctpassword' } };
+      const req = {
+        body: { email: 'user@school.com', password: 'correctpassword' },
+      };
       const res = createRes();
 
       await login(req, res);
@@ -343,12 +435,18 @@ describe('Authentication Controller & Middleware', () => {
         email: 'user@school.com',
         role: 'student',
         schoolId: 'sch-1',
-        comparePassword: vi.fn().mockResolvedValue(true)
+        comparePassword: vi.fn().mockResolvedValue(true),
       };
       User.findOne = vi.fn().mockResolvedValue(mockUser);
       School.findOne = vi.fn().mockResolvedValue(null); // mismatched code
 
-      const req = { body: { email: 'user@school.com', password: 'correctpassword', schoolCode: 'WRONG' } };
+      const req = {
+        body: {
+          email: 'user@school.com',
+          password: 'correctpassword',
+          schoolCode: 'WRONG',
+        },
+      };
       const res = createRes();
 
       await login(req, res);
@@ -366,19 +464,34 @@ describe('Authentication Controller & Middleware', () => {
         status: 'active',
         comparePassword: vi.fn().mockResolvedValue(true),
         generateAuthToken: vi.fn().mockReturnValue('valid-jwt-token'),
-        toJSON: vi.fn().mockReturnValue({ _id: 'u-1', email: 'user@school.com', role: 'student' })
+        toJSON: vi
+          .fn()
+          .mockReturnValue({
+            _id: 'u-1',
+            email: 'user@school.com',
+            role: 'student',
+          }),
       };
       User.findOne = vi.fn().mockResolvedValue(mockUser);
-      School.findById = vi.fn().mockResolvedValue({ _id: 'sch-1', status: 'active' });
+      School.findById = vi
+        .fn()
+        .mockResolvedValue({ _id: 'sch-1', status: 'active' });
 
-      const req = { body: { email: 'user@school.com', password: 'correctpassword' }, headers: {} };
+      const req = {
+        body: { email: 'user@school.com', password: 'correctpassword' },
+        headers: {},
+      };
       const res = createRes();
 
       await login(req, res);
 
       expect(res.body.success).toBe(true);
       expect(res.body.token).toBe('valid-jwt-token');
-      expect(res.cookie).toHaveBeenCalledWith('authToken', 'valid-jwt-token', expect.any(Object));
+      expect(res.cookie).toHaveBeenCalledWith(
+        'authToken',
+        'valid-jwt-token',
+        expect.any(Object),
+      );
     });
 
     it('clears cookie on logout', async () => {
@@ -388,7 +501,10 @@ describe('Authentication Controller & Middleware', () => {
       await logout(req, res);
 
       expect(res.body.success).toBe(true);
-      expect(res.clearCookie).toHaveBeenCalledWith('authToken', expect.any(Object));
+      expect(res.clearCookie).toHaveBeenCalledWith(
+        'authToken',
+        expect.any(Object),
+      );
     });
   });
 
@@ -399,12 +515,14 @@ describe('Authentication Controller & Middleware', () => {
       const next = vi.fn();
 
       authMiddleware(req, res, next);
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 10));
 
-      expect(next).toHaveBeenCalledWith(expect.objectContaining({
-        message: expect.stringContaining('No authentication token'),
-        statusCode: 401
-      }));
+      expect(next).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: expect.stringContaining('No authentication token'),
+          statusCode: 401,
+        }),
+      );
     });
 
     it('authMiddleware rejects request when user is not found', async () => {
@@ -414,16 +532,18 @@ describe('Authentication Controller & Middleware', () => {
       const next = vi.fn();
 
       User.findById = vi.fn().mockReturnValue({
-        select: vi.fn().mockResolvedValue(null)
+        select: vi.fn().mockResolvedValue(null),
       });
 
       authMiddleware(req, res, next);
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 10));
 
-      expect(next).toHaveBeenCalledWith(expect.objectContaining({
-        message: expect.stringContaining('User not found'),
-        statusCode: 401
-      }));
+      expect(next).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: expect.stringContaining('User not found'),
+          statusCode: 401,
+        }),
+      );
     });
 
     it('authMiddleware attaches user and schoolId to req when valid', async () => {
@@ -432,14 +552,21 @@ describe('Authentication Controller & Middleware', () => {
       const res = createRes();
       const next = vi.fn();
 
-      const mockUser = { _id: 'user-1', role: 'admin', schoolId: 'sch-1', status: 'active' };
+      const mockUser = {
+        _id: 'user-1',
+        role: 'admin',
+        schoolId: 'sch-1',
+        status: 'active',
+      };
       User.findById = vi.fn().mockReturnValue({
-        select: vi.fn().mockResolvedValue(mockUser)
+        select: vi.fn().mockResolvedValue(mockUser),
       });
-      School.findById = vi.fn().mockResolvedValue({ _id: 'sch-1', status: 'active' });
+      School.findById = vi
+        .fn()
+        .mockResolvedValue({ _id: 'sch-1', status: 'active' });
 
       authMiddleware(req, res, next);
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 10));
 
       expect(req.user).toEqual(mockUser);
       expect(req.schoolId).toBe('sch-1');
@@ -464,7 +591,9 @@ describe('Authentication Controller & Middleware', () => {
 
       roleMiddleware('admin')(req, res, next);
 
-      expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 403 }));
+      expect(next).toHaveBeenCalledWith(
+        expect.objectContaining({ statusCode: 403 }),
+      );
     });
   });
 });

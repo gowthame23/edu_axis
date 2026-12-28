@@ -26,7 +26,7 @@ const ROUTER_MOUNTS = [
   { basePath: '/api/feedback', router: feedbackRoutes },
   { basePath: '/api/analytics', router: analyticsRoutes },
   { basePath: '/api/search', router: searchRoutes },
-  { basePath: '/api', router: webServiceRoutes }
+  { basePath: '/api', router: webServiceRoutes },
 ];
 
 const toOpenApiPath = (expressPath) =>
@@ -52,7 +52,9 @@ const collectRouterEndpoints = () => {
       const routePaths = Array.isArray(route.path) ? route.path : [route.path];
 
       for (const routePath of routePaths) {
-        const fullPath = normalizePath(`${basePath}${toOpenApiPath(routePath)}`);
+        const fullPath = normalizePath(
+          `${basePath}${toOpenApiPath(routePath)}`,
+        );
         for (const method of methodNames) {
           endpoints.add(`${method} ${fullPath}`);
         }
@@ -62,7 +64,6 @@ const collectRouterEndpoints = () => {
 
   // Endpoints mounted directly in server.js (not part of route modules)
   endpoints.add('GET /api/health');
-  endpoints.add('GET /api/csrf-token');
 
   return endpoints;
 };
@@ -85,10 +86,20 @@ describe('Swagger coverage', () => {
     const implemented = collectRouterEndpoints();
     const documented = collectSwaggerEndpoints();
 
-    const missingInSwagger = [...implemented].filter((ep) => !documented.has(ep)).sort();
-    const staleInSwagger = [...documented].filter((ep) => !implemented.has(ep)).sort();
+    const missingInSwagger = [...implemented]
+      .filter((ep) => !documented.has(ep))
+      .sort();
+    const staleInSwagger = [...documented]
+      .filter((ep) => !implemented.has(ep))
+      .sort();
 
-    expect(missingInSwagger, `Missing in Swagger:\n${missingInSwagger.join('\n')}`).toEqual([]);
-    expect(staleInSwagger, `Stale in Swagger:\n${staleInSwagger.join('\n')}`).toEqual([]);
+    expect(
+      missingInSwagger,
+      `Missing in Swagger:\n${missingInSwagger.join('\n')}`,
+    ).toEqual([]);
+    expect(
+      staleInSwagger,
+      `Stale in Swagger:\n${staleInSwagger.join('\n')}`,
+    ).toEqual([]);
   });
 });

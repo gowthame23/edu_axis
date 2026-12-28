@@ -3,7 +3,7 @@ import { b2bApiKeyAuth } from '../../middleware/b2bAuth.js';
 
 const originalEnv = {
   B2B_API_KEY: process.env.B2B_API_KEY,
-  B2B_API_KEYS: process.env.B2B_API_KEYS
+  B2B_API_KEYS: process.env.B2B_API_KEYS,
 };
 
 const createRes = () => {

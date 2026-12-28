@@ -2,21 +2,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../models/Course.js', () => ({
   default: {
-    countDocuments: vi.fn()
-  }
+    countDocuments: vi.fn(),
+  },
 }));
 
 vi.mock('../../models/School.js', () => ({
   default: {
     findById: vi.fn(),
-    findOne: vi.fn()
-  }
+    findOne: vi.fn(),
+  },
 }));
 
 vi.mock('../../models/User.js', () => ({
   default: {
-    countDocuments: vi.fn()
-  }
+    countDocuments: vi.fn(),
+  },
 }));
 
 const createRes = () => {
@@ -50,13 +50,13 @@ describe('webServiceController', () => {
     fetch.mockResolvedValue({
       ok: true,
       headers: { get: () => 'application/json' },
-      text: async () => ''
+      text: async () => '',
     });
 
     const { getPublicHolidaysB2B } = await loadController();
     const req = {
       query: { countryCode: 'IN', year: '2026' },
-      b2bClient: { keyHash: 'eduaxi' }
+      b2bClient: { keyHash: 'eduaxi' },
     };
     const res = createRes();
 
@@ -85,23 +85,21 @@ describe('webServiceController', () => {
       stats: {
         totalStudents: 120,
         totalTeachers: 14,
-        totalAdmins: 3
-      }
+        totalAdmins: 3,
+      },
     };
     School.findOne.mockReturnValue({
       select: vi.fn().mockReturnValue({
-        lean: vi.fn().mockResolvedValue(schoolRecord)
-      })
+        lean: vi.fn().mockResolvedValue(schoolRecord),
+      }),
     });
-    User.countDocuments
-      .mockResolvedValueOnce(95)
-      .mockResolvedValueOnce(11);
+    User.countDocuments.mockResolvedValueOnce(95).mockResolvedValueOnce(11);
     Course.countDocuments.mockResolvedValue(8);
 
     const { getSchoolSummaryB2B } = await loadController();
     const req = {
       params: { schoolCode: 'ACRD' },
-      b2bClient: { keyHash: 'eduaxi' }
+      b2bClient: { keyHash: 'eduaxi' },
     };
     const res = createRes();
 
@@ -109,7 +107,10 @@ describe('webServiceController', () => {
 
     expect(School.findOne).toHaveBeenCalledWith({ code: 'ACRD' });
     expect(User.countDocuments).toHaveBeenCalledTimes(2);
-    expect(Course.countDocuments).toHaveBeenCalledWith({ schoolId: '65db6a1c2e1f4f0012ab3c45', status: 'active' });
+    expect(Course.countDocuments).toHaveBeenCalledWith({
+      schoolId: '65db6a1c2e1f4f0012ab3c45',
+      status: 'active',
+    });
     expect(res.body.success).toBe(true);
     expect(res.body.school.id).toBe('65db6a1c2e1f4f0012ab3c45');
     expect(res.body.school.code).toBe('ACRD');
