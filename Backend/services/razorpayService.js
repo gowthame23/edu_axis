@@ -1,4 +1,5 @@
 import Razorpay from 'razorpay';
+import { safeEqual } from '../utils/safeEqual.js';
 import crypto from 'crypto';
 
 let razorpayClient = null;
@@ -12,12 +13,14 @@ export const getRazorpayClient = () => {
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
 
   if (!keyId || !keySecret) {
-    throw new Error('RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET must be configured');
+    throw new Error(
+      'RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET must be configured',
+    );
   }
 
   razorpayClient = new Razorpay({
     key_id: keyId,
-    key_secret: keySecret
+    key_secret: keySecret,
   });
 
   return razorpayClient;
@@ -39,7 +42,7 @@ export const verifyRazorpaySignature = ({ orderId, paymentId, signature }) => {
     .update(`${orderId}|${paymentId}`)
     .digest('hex');
 
-  return expected === signature;
+  return safeEqual(expected, signature);
 };
 
 export const getRazorpayPublicKey = () => process.env.RAZORPAY_KEY_ID;

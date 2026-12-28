@@ -1,8 +1,9 @@
+// Load .env before any other module reads process.env (ES module imports run first).
+import 'dotenv/config';
 import express from 'express';
 import fs from 'fs';
 import http from 'http';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -14,10 +15,9 @@ import swaggerUi from 'swagger-ui-express';
 
 // Import configurations
 import connectDB from './config/database.js';
-import { corsOptions, socketCorsOptions } from './config/cors.js';
+import { corsOptionsDelegate, socketCorsOptions } from './config/cors.js';
 import helmetOptions from './config/helmet.js';
-// RATE LIMITING DISABLED - Commented out to avoid rate limit issues
-// import { apiLimiter, authLimiter } from './config/rateLimit.js';
+import { registerSocketHandlers } from './config/socket.js';
 import logger from './config/logger.js';
 import swaggerSpec from './docs/swagger.js';
 import { initRedis } from './services/cacheService.js';
@@ -38,10 +38,7 @@ import webServiceRoutes from './routes/webServiceRoutes.js';
 
 // Import middleware
 import errorHandler, { notFound } from './middleware/errorHandler.js';
-import { doubleCsrfProtection, csrfTokenGenerator, csrfErrorHandler } from './middleware/csrf.js';
 
-// Load environment variables
-dotenv.config();
 
 // Handle uncaught exceptions (must be at the top)
 process.on('uncaughtException', (err) => {
@@ -53,6 +50,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const app = express();
+
+// Parse query strings flat (?a=1&b=2). The default 'extended' parser turns
+// ?grade[$ne]=x into an object, which MongoDB would read as an operator.
+app.set('query parser', 'simple');
 const server = http.createServer(app);
 const PORT = process.env.PORT || 5000;
 
@@ -62,7 +63,7 @@ initRedis();
 
 // Security Middleware (must be first)
 app.use(helmet(helmetOptions)); // Secure HTTP headers
-app.use(cors(corsOptions)); // CORS configuration
+app.use(cors(corsOptionsDelegate)); // CORS + origin check (also the CSRF defence)
 
 // Trust proxy (if behind reverse proxy like nginx)
 app.set('trust proxy', 1);
@@ -71,7 +72,7 @@ app.set('trust proxy', 1);
 const morganStream = {
   write: (message) => {
     logger.info(message.trim());
-  }
+  },
 };
 
 // Custom Morgan token for device type
@@ -82,7 +83,8 @@ morgan.token('device', (req) => {
 });
 
 // Request logging - same compact format to both console and file
-const logFormat = ':method :url :status :res[content-length] - :response-time ms - :device';
+const logFormat =
+  ':method :url :status :res[content-length] - :response-time ms - :device';
 app.use(morgan(logFormat)); // Console
 app.use(morgan(logFormat, { stream: morganStream })); // File
 
@@ -103,64 +105,11 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Socket.IO setup
 const io = new SocketIOServer(server, {
-  cors: socketCorsOptions
+  cors: socketCorsOptions,
 });
 
-io.on('connection', (socket) => {
-  // Allow clients to join a room for their user id so server can send direct messages
-  socket.on('join', (payload) => {
-    try {
-      const userId = payload?.userId;
-      if (userId) {
-        socket.join(`user:${userId}`);
-      }
-    } catch (err) {
-      console.error('Socket join error:', err);
-    }
-  });
-
-  // Typing indicator
-  socket.on('typing:start', (payload) => {
-    try {
-      const { recipientId, senderId, senderName } = payload || {};
-      if (recipientId && senderId) {
-        io.to(`user:${recipientId}`).emit('typing:start', { senderId, senderName });
-      }
-    } catch (err) {
-      console.error('Socket typing:start error:', err);
-    }
-  });
-
-  socket.on('typing:stop', (payload) => {
-    try {
-      const { recipientId, senderId } = payload || {};
-      if (recipientId && senderId) {
-        io.to(`user:${recipientId}`).emit('typing:stop', { senderId });
-      }
-    } catch (err) {
-      console.error('Socket typing:stop error:', err);
-    }
-  });
-
-  socket.on('disconnect', () => {
-    // Silent disconnect
-  });
-
-  // Optional: allow socket-created messages (prototype). Server will persist and emit.
-  socket.on('message:create', async (payload) => {
-    try {
-      const { recipientId, text, senderId } = payload || {};
-      if (!recipientId || !text || !senderId) return;
-      // Lazy load model to avoid circular imports
-      const Message = (await import('./models/Message.js')).default;
-      const message = await Message.create({ sender: senderId, recipient: recipientId, text });
-      await message.populate('sender', 'name email');
-      io.to(`user:${recipientId}`).emit('message:received', message);
-    } catch (err) {
-      console.error('Socket message:create failed:', err);
-    }
-  });
-});
+// Every socket must be logged in; rooms come from the verified user (config/socket.js)
+registerSocketHandlers(io);
 
 // Make io available in routes/controllers
 app.set('io', io);
@@ -171,36 +120,25 @@ app.get('/api', (req, res) => {
     success: true,
     message: 'EduAxis backend is running',
     health: '/api/health',
-    docs: '/api-docs'
+    docs: '/api-docs',
   });
 });
 
 app.get('/api/health', (req, res) => {
-  res.json({ 
-    success: true,
-    message: 'EduAxis API is running!',
-    timestamp: new Date().toISOString()
-  });
-});
-
-// CSRF token endpoint
-app.get('/api/csrf-token', csrfTokenGenerator, (req, res) => {
   res.json({
     success: true,
-    csrfToken: req.csrfToken
+    message: 'EduAxis API is running!',
+    timestamp: new Date().toISOString(),
   });
 });
 
-// RATE LIMITING DISABLED - No more rate limits
+// No general API limit: 100 requests / 15 min per IP is too low for the
+// dashboards. Login and register use the strict authLimiter (routes/authRoutes.js).
 // app.use('/api', apiLimiter);
 
-// Routes - Auth routes don't need CSRF protection (login/register are public)
+// CSRF: cross-site writes are refused by the origin check in config/cors.js
+// (a browser always sends Origin on cross-site POST/PUT/PATCH/DELETE).
 app.use('/api/auth', authRoutes);
-
-// CSRF Protection DISABLED - Causing issues with delete/send operations
-// app.use(doubleCsrfProtection);
-// app.use(csrfErrorHandler);
-// Protected routes (CSRF disabled)
 app.use('/api/superadmin', superAdminRoutes);
 app.use('/api/student', studentRoutes);
 app.use('/api/teacher', teacherRoutes);
@@ -218,7 +156,11 @@ const frontendDistPath = path.join(__dirname, '../frontend/dist');
 if (fs.existsSync(frontendDistPath)) {
   app.use(express.static(frontendDistPath));
   app.get('*', (req, res, next) => {
-    if (req.originalUrl.startsWith('/api') || req.originalUrl.startsWith('/uploads') || req.originalUrl.startsWith('/api-docs')) {
+    if (
+      req.originalUrl.startsWith('/api') ||
+      req.originalUrl.startsWith('/uploads') ||
+      req.originalUrl.startsWith('/api-docs')
+    ) {
       return next();
     }
     res.sendFile(path.join(frontendDistPath, 'index.html'));
@@ -235,7 +177,7 @@ app.use(errorHandler);
 process.on('unhandledRejection', (err) => {
   logger.error('UNHANDLED REJECTION! 💥 Shutting down...', {
     error: err.message,
-    stack: err.stack
+    stack: err.stack,
   });
   server.close(() => {
     process.exit(1);

@@ -43,7 +43,10 @@ export const initRedis = async () => {
 const handleCacheError = (error, operation) => {
   redisReady = false;
   if (!cacheErrorLogged) {
-    console.error(`[CACHE] ${operation} failed; falling back to DB-only mode:`, error.message);
+    console.error(
+      `[CACHE] ${operation} failed; falling back to DB-only mode:`,
+      error.message,
+    );
     cacheErrorLogged = true;
   }
 };
@@ -74,7 +77,11 @@ export const getCache = async (key) => {
   }
 };
 
-export const setCache = async (key, value, ttlSeconds = DEFAULT_TTL_SECONDS) => {
+export const setCache = async (
+  key,
+  value,
+  ttlSeconds = DEFAULT_TTL_SECONDS,
+) => {
   if (!redisReady || !redisClient) {
     return false;
   }
@@ -95,7 +102,10 @@ export const delCacheByPattern = async (pattern) => {
 
   try {
     const matchedKeys = [];
-    for await (const key of redisClient.scanIterator({ MATCH: pattern, COUNT: 100 })) {
+    for await (const key of redisClient.scanIterator({
+      MATCH: pattern,
+      COUNT: 100,
+    })) {
       matchedKeys.push(key);
     }
 
@@ -110,7 +120,11 @@ export const delCacheByPattern = async (pattern) => {
   }
 };
 
-export const getOrSetCache = async (key, producer, ttlSeconds = DEFAULT_TTL_SECONDS) => {
+export const getOrSetCache = async (
+  key,
+  producer,
+  ttlSeconds = DEFAULT_TTL_SECONDS,
+) => {
   const hit = await getCache(key);
   if (hit) {
     return { payload: hit, cacheHit: true };

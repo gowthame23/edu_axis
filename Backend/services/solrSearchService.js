@@ -6,7 +6,7 @@ const getSolrConfig = () => ({
   host: process.env.SOLR_HOST || '127.0.0.1',
   port: process.env.SOLR_PORT || '8983',
   core: process.env.SOLR_CORE || 'eduaxis',
-  protocol: process.env.SOLR_PROTOCOL || 'http'
+  protocol: process.env.SOLR_PROTOCOL || 'http',
 });
 
 const isSolrEnabled = () => process.env.SOLR_ENABLED === 'true';
@@ -17,7 +17,10 @@ const getSolrBaseUrl = () => {
 };
 
 const escapeSolrTerm = (term) => {
-  return String(term || '').replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
+  return String(term || '').replace(
+    /([+\-!(){}[\]^"~*?:\\/]|&&|\|\|)/g,
+    '\\$1',
+  );
 };
 
 const getClient = () => {
@@ -51,10 +54,7 @@ export const searchWithSolr = async ({ term, schoolId, limit = 10, type }) => {
     .addParams({
       wt: 'json',
       rows: Math.min(Number(limit) || 10, 50),
-      fq: [
-        `schoolId:${schoolId}`,
-        ...(type ? [`type:${type}`] : [])
-      ]
+      fq: [`schoolId:${schoolId}`, ...(type ? [`type:${type}`] : [])],
     });
 
   return new Promise((resolve, reject) => {
@@ -84,7 +84,7 @@ export const pingSolr = async () => {
   const payload = await response.json();
   return {
     enabled: true,
-    reachable: payload?.status === 'OK'
+    reachable: payload?.status === 'OK',
   };
 };
 
@@ -96,7 +96,7 @@ export const deleteSolrByQuery = async (query) => {
   const response = await fetch(`${getSolrBaseUrl()}/update?commit=true`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ delete: { query } })
+    body: JSON.stringify({ delete: { query } }),
   });
 
   if (!response.ok) {
@@ -119,7 +119,7 @@ export const indexSolrDocuments = async (documents = []) => {
   const response = await fetch(`${getSolrBaseUrl()}/update?commit=true`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(documents)
+    body: JSON.stringify(documents),
   });
 
   if (!response.ok) {

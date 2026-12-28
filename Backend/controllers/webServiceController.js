@@ -7,16 +7,65 @@ const DEFAULT_EXCHANGE_API_BASE = 'https://api.frankfurter.app/latest';
 
 const FALLBACK_HOLIDAYS = {
   IN: [
-    { date: '2026-01-26', localName: 'Republic Day', name: 'Republic Day', countryCode: 'IN', fixed: true, global: true },
-    { date: '2026-08-15', localName: 'Independence Day', name: 'Independence Day', countryCode: 'IN', fixed: true, global: true },
-    { date: '2026-10-02', localName: 'Gandhi Jayanti', name: 'Gandhi Jayanti', countryCode: 'IN', fixed: true, global: true },
-    { date: '2026-11-12', localName: 'Diwali', name: 'Diwali', countryCode: 'IN', fixed: false, global: true }
+    {
+      date: '2026-01-26',
+      localName: 'Republic Day',
+      name: 'Republic Day',
+      countryCode: 'IN',
+      fixed: true,
+      global: true,
+    },
+    {
+      date: '2026-08-15',
+      localName: 'Independence Day',
+      name: 'Independence Day',
+      countryCode: 'IN',
+      fixed: true,
+      global: true,
+    },
+    {
+      date: '2026-10-02',
+      localName: 'Gandhi Jayanti',
+      name: 'Gandhi Jayanti',
+      countryCode: 'IN',
+      fixed: true,
+      global: true,
+    },
+    {
+      date: '2026-11-12',
+      localName: 'Diwali',
+      name: 'Diwali',
+      countryCode: 'IN',
+      fixed: false,
+      global: true,
+    },
   ],
   US: [
-    { date: '2026-07-04', localName: 'Independence Day', name: 'Independence Day', countryCode: 'US', fixed: true, global: true },
-    { date: '2026-11-26', localName: 'Thanksgiving Day', name: 'Thanksgiving Day', countryCode: 'US', fixed: false, global: true },
-    { date: '2026-12-25', localName: 'Christmas Day', name: 'Christmas Day', countryCode: 'US', fixed: true, global: true }
-  ]
+    {
+      date: '2026-07-04',
+      localName: 'Independence Day',
+      name: 'Independence Day',
+      countryCode: 'US',
+      fixed: true,
+      global: true,
+    },
+    {
+      date: '2026-11-26',
+      localName: 'Thanksgiving Day',
+      name: 'Thanksgiving Day',
+      countryCode: 'US',
+      fixed: false,
+      global: true,
+    },
+    {
+      date: '2026-12-25',
+      localName: 'Christmas Day',
+      name: 'Christmas Day',
+      countryCode: 'US',
+      fixed: true,
+      global: true,
+    },
+  ],
 };
 
 const fetchWithTimeout = async (url, timeoutMs = 7000) => {
@@ -27,7 +76,9 @@ const fetchWithTimeout = async (url, timeoutMs = 7000) => {
     const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) {
       const bodyText = await response.text().catch(() => '');
-      throw new Error(`HTTP ${response.status}${bodyText ? `: ${bodyText.slice(0, 180)}` : ''}`);
+      throw new Error(
+        `HTTP ${response.status}${bodyText ? `: ${bodyText.slice(0, 180)}` : ''}`,
+      );
     }
 
     const contentType = response.headers.get('content-type') || '';
@@ -44,7 +95,10 @@ const fetchWithTimeout = async (url, timeoutMs = 7000) => {
     try {
       return JSON.parse(bodyText);
     } catch (parseError) {
-      throw new Error(`Invalid JSON from external service: ${parseError.message}`);
+      throw new Error(
+        `Invalid JSON from external service: ${parseError.message}`,
+        { cause: parseError },
+      );
     }
   } finally {
     clearTimeout(timeout);
@@ -56,7 +110,9 @@ const getFallbackHolidays = (countryCode) => {
 };
 
 const normalizeCountryCode = (countryCode) => {
-  const candidate = String(countryCode || '').trim().toUpperCase();
+  const candidate = String(countryCode || '')
+    .trim()
+    .toUpperCase();
   return candidate.length === 2 ? candidate : 'IN';
 };
 
@@ -70,7 +126,8 @@ const normalizeYear = (yearValue) => {
   return parsed;
 };
 
-const isMongoObjectId = (value) => /^[a-f\d]{24}$/i.test(String(value || '').trim());
+const isMongoObjectId = (value) =>
+  /^[a-f\d]{24}$/i.test(String(value || '').trim());
 
 const resolveSchoolForB2B = async (schoolIdentifier) => {
   const candidate = String(schoolIdentifier || '').trim();
@@ -80,28 +137,38 @@ const resolveSchoolForB2B = async (schoolIdentifier) => {
   }
 
   if (isMongoObjectId(candidate)) {
-    const schoolById = await School.findById(candidate).select('name code status stats subscription.plan createdAt').lean();
+    const schoolById = await School.findById(candidate)
+      .select('name code status stats subscription.plan createdAt')
+      .lean();
     if (schoolById) {
       return schoolById;
     }
   }
 
-  return School.findOne({ code: candidate.toUpperCase() }).select('name code status stats subscription.plan createdAt').lean();
+  return School.findOne({ code: candidate.toUpperCase() })
+    .select('name code status stats subscription.plan createdAt')
+    .lean();
 };
 
 const buildHolidayEndpoint = (year, countryCode) => {
-  const baseUrl = String(process.env.EXTERNAL_HOLIDAY_API_BASE || DEFAULT_HOLIDAY_API_BASE).replace(/\/$/, '');
+  const baseUrl = String(
+    process.env.EXTERNAL_HOLIDAY_API_BASE || DEFAULT_HOLIDAY_API_BASE,
+  ).replace(/\/$/, '');
   return `${baseUrl}/${year}/${countryCode}`;
 };
 
 const buildExchangeEndpoint = (baseCurrency, targetCurrency) => {
-  const baseUrl = String(process.env.EXTERNAL_EXCHANGE_API_BASE || DEFAULT_EXCHANGE_API_BASE).replace(/\/$/, '');
+  const baseUrl = String(
+    process.env.EXTERNAL_EXCHANGE_API_BASE || DEFAULT_EXCHANGE_API_BASE,
+  ).replace(/\/$/, '');
   return `${baseUrl}?from=${baseCurrency}&to=${targetCurrency}`;
 };
 
 export const getPublicHolidaysB2C = async (req, res) => {
   try {
-    const countryCode = normalizeCountryCode(req.query.countryCode || req.school?.address?.country || 'IN');
+    const countryCode = normalizeCountryCode(
+      req.query.countryCode || req.school?.address?.country || 'IN',
+    );
     const year = normalizeYear(req.query.year);
     const endpoint = buildHolidayEndpoint(year, countryCode);
 
@@ -112,10 +179,13 @@ export const getPublicHolidaysB2C = async (req, res) => {
     try {
       holidays = await fetchWithTimeout(endpoint);
     } catch (error) {
-      console.warn('B2C holidays external provider failed; using fallback data:', error.message);
+      console.warn(
+        'B2C holidays external provider failed; using fallback data:',
+        error.message,
+      );
       holidays = getFallbackHolidays(countryCode).map((holiday) => ({
         ...holiday,
-        date: holiday.date.replace(/^\d{4}/, String(year))
+        date: holiday.date.replace(/^\d{4}/, String(year)),
       }));
       source = 'fallback';
       integration = 'eduaxis-static-holidays';
@@ -127,22 +197,26 @@ export const getPublicHolidaysB2C = async (req, res) => {
       integration,
       filters: { year, countryCode },
       total: holidays.length,
-      items: holidays
+      items: holidays,
     });
   } catch (error) {
     console.error('B2C holidays integration failed:', error.message);
     return res.status(502).json({
       success: false,
       message: 'External holiday service unavailable',
-      error: error.message
+      error: error.message,
     });
   }
 };
 
 export const getExchangeRatesB2C = async (req, res) => {
   try {
-    const baseCurrency = String(req.query.base || 'INR').trim().toUpperCase();
-    const targetCurrency = String(req.query.target || 'USD').trim().toUpperCase();
+    const baseCurrency = String(req.query.base || 'INR')
+      .trim()
+      .toUpperCase();
+    const targetCurrency = String(req.query.target || 'USD')
+      .trim()
+      .toUpperCase();
     const endpoint = buildExchangeEndpoint(baseCurrency, targetCurrency);
 
     const rates = await fetchWithTimeout(endpoint);
@@ -151,14 +225,14 @@ export const getExchangeRatesB2C = async (req, res) => {
       success: true,
       source: 'external',
       integration: 'frankfurter-exchange-rates',
-      rates
+      rates,
     });
   } catch (error) {
     console.error('B2C exchange-rate integration failed:', error.message);
     return res.status(502).json({
       success: false,
       message: 'External exchange-rate service unavailable',
-      error: error.message
+      error: error.message,
     });
   }
 };
@@ -171,16 +245,24 @@ export const getSchoolSummaryB2B = async (req, res) => {
     if (!school) {
       return res.status(404).json({
         success: false,
-        message: 'School not found'
+        message: 'School not found',
       });
     }
 
     const schoolId = String(school._id);
 
     const [activeStudents, activeTeachers, activeCourses] = await Promise.all([
-      User.countDocuments({ schoolId: school._id, role: 'student', status: 'active' }),
-      User.countDocuments({ schoolId: school._id, role: 'teacher', status: 'active' }),
-      Course.countDocuments({ schoolId: school._id, status: 'active' })
+      User.countDocuments({
+        schoolId: school._id,
+        role: 'student',
+        status: 'active',
+      }),
+      User.countDocuments({
+        schoolId: school._id,
+        role: 'teacher',
+        status: 'active',
+      }),
+      Course.countDocuments({ schoolId: school._id, status: 'active' }),
     ]);
 
     return res.json({
@@ -200,16 +282,16 @@ export const getSchoolSummaryB2B = async (req, res) => {
           activeCourses,
           registeredStudents: school.stats?.totalStudents || 0,
           registeredTeachers: school.stats?.totalTeachers || 0,
-          registeredAdmins: school.stats?.totalAdmins || 0
-        }
-      }
+          registeredAdmins: school.stats?.totalAdmins || 0,
+        },
+      },
     });
   } catch (error) {
     console.error('B2B school summary failed:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
+      error: error.message,
     });
   }
 };
@@ -227,10 +309,13 @@ export const getPublicHolidaysB2B = async (req, res) => {
     try {
       holidays = await fetchWithTimeout(endpoint);
     } catch (error) {
-      console.warn('B2B holidays external provider failed; using fallback data:', error.message);
+      console.warn(
+        'B2B holidays external provider failed; using fallback data:',
+        error.message,
+      );
       holidays = getFallbackHolidays(countryCode).map((holiday) => ({
         ...holiday,
-        date: holiday.date.replace(/^\d{4}/, String(year))
+        date: holiday.date.replace(/^\d{4}/, String(year)),
       }));
       source = 'fallback';
       integration = 'eduaxis-static-holidays';
@@ -244,14 +329,14 @@ export const getPublicHolidaysB2B = async (req, res) => {
       client: req.b2bClient,
       filters: { year, countryCode },
       total: holidays.length,
-      items: holidays
+      items: holidays,
     });
   } catch (error) {
     console.error('B2B holidays integration failed:', error.message);
     return res.status(502).json({
       success: false,
       message: 'External holiday service unavailable',
-      error: error.message
+      error: error.message,
     });
   }
 };

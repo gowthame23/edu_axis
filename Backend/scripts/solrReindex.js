@@ -18,7 +18,9 @@ const getSchoolIdFromArgs = () => {
 
 const run = async () => {
   if (!process.env.SOLR_ENABLED || process.env.SOLR_ENABLED !== 'true') {
-    throw new Error('SOLR_ENABLED must be true in .env before running Solr reindex');
+    throw new Error(
+      'SOLR_ENABLED must be true in .env before running Solr reindex',
+    );
   }
 
   if (!process.env.MONGODB_URI) {
@@ -29,12 +31,16 @@ const run = async () => {
 
   const ping = await pingSolr();
   if (!ping.reachable) {
-    throw new Error('Solr is not reachable. Check SOLR_HOST, SOLR_PORT, SOLR_CORE and SOLR_PROTOCOL');
+    throw new Error(
+      'Solr is not reachable. Check SOLR_HOST, SOLR_PORT, SOLR_CORE and SOLR_PROTOCOL',
+    );
   }
 
   let schoolId = getSchoolIdFromArgs();
   if (!schoolId) {
-    const anyUser = await User.findOne({ schoolId: { $exists: true } }).select('schoolId').lean();
+    const anyUser = await User.findOne({ schoolId: { $exists: true } })
+      .select('schoolId')
+      .lean();
     schoolId = anyUser?.schoolId ? String(anyUser.schoolId) : null;
   }
 

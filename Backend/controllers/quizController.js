@@ -1,6 +1,6 @@
 import Quiz from '../models/Quiz.js';
 import QuizAttempt from '../models/QuizAttempt.js';
-import Module from '../models/Module.js';
+import '../models/Module.js'; // registers the Module schema that Quiz.moduleId refers to
 import Enrollment from '../models/Enrollment.js';
 
 // Create quiz (admin/teacher)
@@ -14,7 +14,7 @@ export const createQuiz = async (req, res) => {
       duration,
       passingScore,
       questions,
-      prerequisiteModuleId
+      prerequisiteModuleId,
     } = req.body;
     const { schoolId } = req.user;
 
@@ -28,7 +28,7 @@ export const createQuiz = async (req, res) => {
       passingScore,
       questions,
       prerequisiteModuleId,
-      totalMarks: questions.reduce((sum, q) => sum + (q.marks || 1), 0)
+      totalMarks: questions.reduce((sum, q) => sum + (q.marks || 1), 0),
     });
 
     await quiz.save();
@@ -36,14 +36,14 @@ export const createQuiz = async (req, res) => {
     res.status(201).json({
       success: true,
       message: 'Quiz created successfully',
-      data: quiz
+      data: quiz,
     });
   } catch (err) {
     console.error('Error creating quiz:', err);
     res.status(500).json({
       success: false,
       message: 'Failed to create quiz',
-      error: err.message
+      error: err.message,
     });
   }
 };
@@ -61,20 +61,20 @@ export const getQuiz = async (req, res) => {
     if (!quiz) {
       return res.status(404).json({
         success: false,
-        message: 'Quiz not found'
+        message: 'Quiz not found',
       });
     }
 
     res.status(200).json({
       success: true,
-      data: quiz
+      data: quiz,
     });
   } catch (err) {
     console.error('Error fetching quiz:', err);
     res.status(500).json({
       success: false,
       message: 'Failed to fetch quiz',
-      error: err.message
+      error: err.message,
     });
   }
 };
@@ -85,11 +85,13 @@ export const checkQuizPrerequisite = async (req, res) => {
     const { quizId, studentId } = req.params;
     const schoolId = req.schoolId || req.user?.schoolId;
 
-    const quiz = await Quiz.findOne({ _id: quizId, schoolId }).select('prerequisiteModuleId title');
+    const quiz = await Quiz.findOne({ _id: quizId, schoolId }).select(
+      'prerequisiteModuleId title',
+    );
     if (!quiz) {
       return res.status(404).json({
         success: false,
-        message: 'Quiz not found'
+        message: 'Quiz not found',
       });
     }
 
@@ -98,7 +100,7 @@ export const checkQuizPrerequisite = async (req, res) => {
       return res.status(200).json({
         success: true,
         canTakeQuiz: true,
-        message: 'No prerequisites'
+        message: 'No prerequisites',
       });
     }
 
@@ -106,32 +108,34 @@ export const checkQuizPrerequisite = async (req, res) => {
     const enrollment = await Enrollment.findOne({
       studentId,
       courseId: quiz.courseId,
-      schoolId
+      schoolId,
     });
 
     if (!enrollment) {
       return res.status(403).json({
         success: false,
-        message: 'Student not enrolled in this course'
+        message: 'Student not enrolled in this course',
       });
     }
 
     const hasCompleted = enrollment.completedModules.some(
-      m => m.moduleId.toString() === quiz.prerequisiteModuleId.toString()
+      (m) => m.moduleId.toString() === quiz.prerequisiteModuleId.toString(),
     );
 
     res.status(200).json({
       success: true,
       canTakeQuiz: hasCompleted,
       prerequisiteModule: quiz.prerequisiteModuleId,
-      message: hasCompleted ? 'Prerequisite completed' : 'Please complete the prerequisite module first'
+      message: hasCompleted
+        ? 'Prerequisite completed'
+        : 'Please complete the prerequisite module first',
     });
   } catch (err) {
     console.error('Error checking prerequisites:', err);
     res.status(500).json({
       success: false,
       message: 'Failed to check prerequisites',
-      error: err.message
+      error: err.message,
     });
   }
 };
@@ -147,7 +151,7 @@ export const startQuizAttempt = async (req, res) => {
     if (!quiz) {
       return res.status(404).json({
         success: false,
-        message: 'Quiz not found'
+        message: 'Quiz not found',
       });
     }
 
@@ -155,17 +159,17 @@ export const startQuizAttempt = async (req, res) => {
       const enrollment = await Enrollment.findOne({
         studentId,
         courseId,
-        schoolId
+        schoolId,
       });
 
       const hasCompleted = enrollment?.completedModules.some(
-        m => m.moduleId.toString() === quiz.prerequisiteModuleId.toString()
+        (m) => m.moduleId.toString() === quiz.prerequisiteModuleId.toString(),
       );
 
       if (!hasCompleted) {
         return res.status(403).json({
           success: false,
-          message: 'Please complete the prerequisite module first'
+          message: 'Please complete the prerequisite module first',
         });
       }
     }
@@ -177,7 +181,7 @@ export const startQuizAttempt = async (req, res) => {
       studentId,
       courseId,
       startTime: new Date(),
-      status: 'in-progress'
+      status: 'in-progress',
     });
 
     await attempt.save();
@@ -189,15 +193,15 @@ export const startQuizAttempt = async (req, res) => {
         attemptId: attempt._id,
         quizId: quiz._id,
         duration: quiz.duration,
-        questions: quiz.questions
-      }
+        questions: quiz.questions,
+      },
     });
   } catch (err) {
     console.error('Error starting quiz:', err);
     res.status(500).json({
       success: false,
       message: 'Failed to start quiz',
-      error: err.message
+      error: err.message,
     });
   }
 };
@@ -216,7 +220,7 @@ export const submitQuizAttempt = async (req, res) => {
     if (!attempt) {
       return res.status(404).json({
         success: false,
-        message: 'Quiz attempt not found'
+        message: 'Quiz attempt not found',
       });
     }
 
@@ -224,7 +228,7 @@ export const submitQuizAttempt = async (req, res) => {
     if (!quiz) {
       return res.status(404).json({
         success: false,
-        message: 'Quiz not found'
+        message: 'Quiz not found',
       });
     }
 
@@ -233,8 +237,10 @@ export const submitQuizAttempt = async (req, res) => {
     let obtainedMarks = 0;
     const processedAnswers = [];
 
-    answers.forEach(answer => {
-      const question = quiz.questions.find(q => q.id.toString() === answer.questionId);
+    answers.forEach((answer) => {
+      const question = quiz.questions.find(
+        (q) => q.id.toString() === answer.questionId,
+      );
       if (question) {
         totalMarks += question.marks || 1;
         const isCorrect = answer.studentAnswer === question.correctAnswer;
@@ -245,7 +251,7 @@ export const submitQuizAttempt = async (req, res) => {
           questionId: answer.questionId,
           studentAnswer: answer.studentAnswer,
           isCorrect,
-          marksObtained: isCorrect ? question.marks : 0
+          marksObtained: isCorrect ? question.marks : 0,
         });
       }
     });
@@ -258,7 +264,9 @@ export const submitQuizAttempt = async (req, res) => {
     attempt.percentageScore = percentageScore;
     attempt.status = status;
     attempt.endTime = new Date();
-    attempt.duration = Math.round((attempt.endTime - attempt.startTime) / 60000);
+    attempt.duration = Math.round(
+      (attempt.endTime - attempt.startTime) / 60000,
+    );
 
     await attempt.save();
 
@@ -270,15 +278,15 @@ export const submitQuizAttempt = async (req, res) => {
         totalMarks,
         percentageScore,
         status,
-        feedback: quiz.showAnswers ? processedAnswers : null
-      }
+        feedback: quiz.showAnswers ? processedAnswers : null,
+      },
     });
   } catch (err) {
     console.error('Error submitting quiz:', err);
     res.status(500).json({
       success: false,
       message: 'Failed to submit quiz',
-      error: err.message
+      error: err.message,
     });
   }
 };
@@ -301,20 +309,20 @@ export const getQuizResults = async (req, res) => {
     if (!attempt) {
       return res.status(404).json({
         success: false,
-        message: 'Quiz attempt not found'
+        message: 'Quiz attempt not found',
       });
     }
 
     res.status(200).json({
       success: true,
-      data: attempt
+      data: attempt,
     });
   } catch (err) {
     console.error('Error fetching results:', err);
     res.status(500).json({
       success: false,
       message: 'Failed to fetch quiz results',
-      error: err.message
+      error: err.message,
     });
   }
 };
@@ -328,7 +336,7 @@ export const getStudentQuizAttempts = async (req, res) => {
     const attempts = await QuizAttempt.find({
       studentId,
       courseId,
-      schoolId
+      schoolId,
     })
       .populate('quizId', 'title totalMarks')
       .select('-schoolId -answers')
@@ -336,14 +344,14 @@ export const getStudentQuizAttempts = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      data: attempts
+      data: attempts,
     });
   } catch (err) {
     console.error('Error fetching quiz attempts:', err);
     res.status(500).json({
       success: false,
       message: 'Failed to fetch quiz attempts',
-      error: err.message
+      error: err.message,
     });
   }
 };

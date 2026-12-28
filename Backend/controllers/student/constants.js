@@ -1,0 +1,8 @@
+export const CACHE_TTL = {
+  DASHBOARD: 180,
+  COURSES: 300,
+  ANNOUNCEMENTS: 120,
+  FEES: 90,
+  LIBRARY: 300,
+  TEACHERS: 300,
+};

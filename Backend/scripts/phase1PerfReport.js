@@ -6,7 +6,12 @@ import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import User from '../models/User.js';
 import Course from '../models/Course.js';
-import { cacheKey, getOrSetCache, initRedis, isRedisReady } from '../services/cacheService.js';
+import {
+  cacheKey,
+  getOrSetCache,
+  initRedis,
+  isRedisReady,
+} from '../services/cacheService.js';
 
 dotenv.config();
 
@@ -27,7 +32,10 @@ const benchmark = async (label, fn, rounds = 20) => {
   const total = timings.reduce((sum, entry) => sum + entry, 0);
   const average = total / timings.length;
   const sorted = [...timings].sort((a, b) => a - b);
-  const p95 = sorted[Math.floor(sorted.length * 0.95) - 1] || sorted[sorted.length - 1] || 0;
+  const p95 =
+    sorted[Math.floor(sorted.length * 0.95) - 1] ||
+    sorted[sorted.length - 1] ||
+    0;
 
   return {
     label,
@@ -35,7 +43,7 @@ const benchmark = async (label, fn, rounds = 20) => {
     averageMs: Number(average.toFixed(2)),
     p95Ms: Number(p95.toFixed(2)),
     minMs: Number(sorted[0].toFixed(2)),
-    maxMs: Number(sorted[sorted.length - 1].toFixed(2))
+    maxMs: Number(sorted[sorted.length - 1].toFixed(2)),
   };
 };
 
@@ -48,7 +56,9 @@ const run = async () => {
   await initRedis();
   const redisActive = isRedisReady();
 
-  const sampleStudent = await User.findOne({ role: 'student' }).select('_id schoolId grade').lean();
+  const sampleStudent = await User.findOne({ role: 'student' })
+    .select('_id schoolId grade')
+    .lean();
   if (!sampleStudent?.schoolId) {
     throw new Error('No student found. Seed data before running perf report.');
   }
@@ -56,25 +66,37 @@ const run = async () => {
   const schoolId = sampleStudent.schoolId;
 
   const dbOnlyQuery = async () => {
-    await Course.find({ schoolId, grade: Number(sampleStudent.grade), status: 'active' })
+    await Course.find({
+      schoolId,
+      grade: Number(sampleStudent.grade),
+      status: 'active',
+    })
       .select('_id name code grade status')
       .limit(50)
       .lean();
   };
 
   const cachedQuery = async () => {
-    const key = cacheKey('perf-report-courses', [schoolId, sampleStudent._id, sampleStudent.grade]);
+    const key = cacheKey('perf-report-courses', [
+      schoolId,
+      sampleStudent._id,
+      sampleStudent.grade,
+    ]);
     await getOrSetCache(
       key,
       async () => {
-        const courses = await Course.find({ schoolId, grade: Number(sampleStudent.grade), status: 'active' })
+        const courses = await Course.find({
+          schoolId,
+          grade: Number(sampleStudent.grade),
+          status: 'active',
+        })
           .select('_id name code grade status')
           .limit(50)
           .lean();
 
         return { coursesCount: courses.length };
       },
-      60
+      60,
     );
   };
 
@@ -87,29 +109,35 @@ const run = async () => {
         averageMs: null,
         p95Ms: null,
         minMs: null,
-        maxMs: null
+        maxMs: null,
       };
 
-  const improvement = redisActive && dbOnly.averageMs > 0
-    ? Number((((dbOnly.averageMs - withRedis.averageMs) / dbOnly.averageMs) * 100).toFixed(2))
-    : null;
+  const improvement =
+    redisActive && dbOnly.averageMs > 0
+      ? Number(
+          (
+            ((dbOnly.averageMs - withRedis.averageMs) / dbOnly.averageMs) *
+            100
+          ).toFixed(2),
+        )
+      : null;
 
   const report = {
     generatedAt: nowIso,
     scope: 'Phase 1 - Database Optimization',
     sample: {
       schoolId: String(schoolId),
-      studentId: String(sampleStudent._id)
+      studentId: String(sampleStudent._id),
     },
     redis: {
       enabled: process.env.REDIS_ENABLED !== 'false',
-      ready: redisActive
+      ready: redisActive,
     },
     metrics: {
       dbOnly,
       withRedis,
-      averageLatencyImprovementPercent: improvement
-    }
+      averageLatencyImprovementPercent: improvement,
+    },
   };
 
   const reportDir = path.resolve(__dirname, '../logs');

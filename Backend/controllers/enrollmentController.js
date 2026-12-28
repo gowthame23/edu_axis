@@ -1,6 +1,5 @@
 import Enrollment from '../models/Enrollment.js';
 import Course from '../models/Course.js';
-import Module from '../models/Module.js';
 import User from '../models/User.js';
 
 // Get all enrollments for a student
@@ -12,15 +11,15 @@ export const getStudentEnrollments = async (req, res) => {
     const enrollments = await Enrollment.find({
       studentId,
       schoolId,
-      status: { $in: ['active', 'completed'] }
+      status: { $in: ['active', 'completed'] },
     })
       .populate({
         path: 'courseId',
         select: 'name code description teacherId semester status',
         populate: {
           path: 'teacherId',
-          select: 'name email'
-        }
+          select: 'name email',
+        },
       })
       .select('-schoolId')
       .lean();
@@ -28,14 +27,14 @@ export const getStudentEnrollments = async (req, res) => {
     res.status(200).json({
       success: true,
       data: enrollments,
-      count: enrollments.length
+      count: enrollments.length,
     });
   } catch (err) {
     console.error('Error fetching enrollments:', err);
     res.status(500).json({
       success: false,
       message: 'Failed to fetch enrollments',
-      error: err.message
+      error: err.message,
     });
   }
 };
@@ -50,14 +49,14 @@ export const getAvailableCourses = async (req, res) => {
     const enrolledCourses = await Enrollment.find({
       studentId,
       schoolId,
-      status: 'active'
+      status: 'active',
     }).distinct('courseId');
 
     // Get available courses
     const availableCourses = await Course.find({
       schoolId,
       status: 'active',
-      _id: { $nin: enrolledCourses }
+      _id: { $nin: enrolledCourses },
     })
       .select('name code description credits semester teacherId')
       .populate('teacherId', 'name email')
@@ -66,14 +65,14 @@ export const getAvailableCourses = async (req, res) => {
     res.status(200).json({
       success: true,
       data: availableCourses,
-      enrolledCount: enrolledCourses.length
+      enrolledCount: enrolledCourses.length,
     });
   } catch (err) {
     console.error('Error fetching available courses:', err);
     res.status(500).json({
       success: false,
       message: 'Failed to fetch available courses',
-      error: err.message
+      error: err.message,
     });
   }
 };
@@ -84,20 +83,25 @@ export const enrollCourse = async (req, res) => {
     const { studentId, courseId } = req.body;
     const schoolId = req.schoolId || req.user?.schoolId;
 
-    const effectiveStudentId = (req.user?.role === 'student') ? req.user._id : studentId;
+    const effectiveStudentId =
+      req.user?.role === 'student' ? req.user._id : studentId;
     if (!effectiveStudentId) {
       return res.status(400).json({
         success: false,
-        message: 'Student ID is required'
+        message: 'Student ID is required',
       });
     }
 
     // Verify student belongs to this school
-    const student = await User.findOne({ _id: effectiveStudentId, schoolId, role: 'student' });
+    const student = await User.findOne({
+      _id: effectiveStudentId,
+      schoolId,
+      role: 'student',
+    });
     if (!student) {
       return res.status(404).json({
         success: false,
-        message: 'Student not found in your school'
+        message: 'Student not found in your school',
       });
     }
 
@@ -106,13 +110,13 @@ export const enrollCourse = async (req, res) => {
       studentId: effectiveStudentId,
       courseId,
       schoolId,
-      status: 'active'
+      status: 'active',
     });
 
     if (activeEnrollment) {
       return res.status(400).json({
         success: false,
-        message: 'Student is already enrolled in this course'
+        message: 'Student is already enrolled in this course',
       });
     }
 
@@ -121,7 +125,7 @@ export const enrollCourse = async (req, res) => {
       studentId: effectiveStudentId,
       courseId,
       schoolId,
-      status: { $in: ['dropped', 'completed'] }
+      status: { $in: ['dropped', 'completed'] },
     });
 
     if (droppedEnrollment) {
@@ -134,7 +138,7 @@ export const enrollCourse = async (req, res) => {
       return res.status(200).json({
         success: true,
         message: 'Successfully re-enrolled in course',
-        data: droppedEnrollment
+        data: droppedEnrollment,
       });
     }
 
@@ -143,7 +147,7 @@ export const enrollCourse = async (req, res) => {
     if (!course) {
       return res.status(404).json({
         success: false,
-        message: 'Course not found in your school'
+        message: 'Course not found in your school',
       });
     }
 
@@ -153,7 +157,7 @@ export const enrollCourse = async (req, res) => {
       courseId,
       schoolId,
       status: 'active',
-      enrollmentDate: new Date()
+      enrollmentDate: new Date(),
     });
 
     await enrollment.save();
@@ -161,14 +165,14 @@ export const enrollCourse = async (req, res) => {
     res.status(201).json({
       success: true,
       message: 'Successfully enrolled in course',
-      data: enrollment
+      data: enrollment,
     });
   } catch (err) {
     console.error('Error enrolling in course:', err);
     res.status(500).json({
       success: false,
       message: 'Failed to enroll in course',
-      error: err.message
+      error: err.message,
     });
   }
 };
@@ -181,28 +185,30 @@ export const getCourseEnrollmentStats = async (req, res) => {
 
     const enrollments = await Enrollment.find({
       courseId,
-      schoolId
+      schoolId,
     });
 
     const stats = {
       total: enrollments.length,
-      active: enrollments.filter(e => e.status === 'active').length,
-      completed: enrollments.filter(e => e.status === 'completed').length,
-      dropped: enrollments.filter(e => e.status === 'dropped').length,
-      waitlisted: enrollments.filter(e => e.status === 'waitlisted').length,
-      averageGrade: enrollments.reduce((sum, e) => sum + (e.marks || 0), 0) / (enrollments.length || 1)
+      active: enrollments.filter((e) => e.status === 'active').length,
+      completed: enrollments.filter((e) => e.status === 'completed').length,
+      dropped: enrollments.filter((e) => e.status === 'dropped').length,
+      waitlisted: enrollments.filter((e) => e.status === 'waitlisted').length,
+      averageGrade:
+        enrollments.reduce((sum, e) => sum + (e.marks || 0), 0) /
+        (enrollments.length || 1),
     };
 
     res.status(200).json({
       success: true,
-      data: stats
+      data: stats,
     });
   } catch (err) {
     console.error('Error fetching enrollment stats:', err);
     res.status(500).json({
       success: false,
       message: 'Failed to fetch enrollment statistics',
-      error: err.message
+      error: err.message,
     });
   }
 };
@@ -221,29 +227,29 @@ export const updateEnrollment = async (req, res) => {
         ...(marks !== undefined && { marks }),
         ...(attendance && { attendance }),
         ...(status && { status }),
-        updatedAt: new Date()
+        updatedAt: new Date(),
       },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     if (!enrollment) {
       return res.status(404).json({
         success: false,
-        message: 'Enrollment not found'
+        message: 'Enrollment not found',
       });
     }
 
     res.status(200).json({
       success: true,
       message: 'Enrollment updated successfully',
-      data: enrollment
+      data: enrollment,
     });
   } catch (err) {
     console.error('Error updating enrollment:', err);
     res.status(500).json({
       success: false,
       message: 'Failed to update enrollment',
-      error: err.message
+      error: err.message,
     });
   }
 };
@@ -262,27 +268,27 @@ export const dropCourse = async (req, res) => {
     const enrollment = await Enrollment.findOneAndUpdate(
       query,
       { status: 'dropped', updatedAt: new Date() },
-      { new: true }
+      { new: true },
     );
 
     if (!enrollment) {
       return res.status(404).json({
         success: false,
-        message: 'Enrollment not found'
+        message: 'Enrollment not found',
       });
     }
 
     res.status(200).json({
       success: true,
       message: 'Course dropped successfully',
-      data: enrollment
+      data: enrollment,
     });
   } catch (err) {
     console.error('Error dropping course:', err);
     res.status(500).json({
       success: false,
       message: 'Failed to drop course',
-      error: err.message
+      error: err.message,
     });
   }
 };
