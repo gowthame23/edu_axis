@@ -1,6 +1,6 @@
 # EduAxis - User Role Flow Diagram
 
-Comprehensive feature map showing all available functions for each user role.
+What each role can do.
 
 ## User Roles
 1. **Super Admin** - Platform-wide management

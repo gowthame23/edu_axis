@@ -18,7 +18,7 @@ This folder contains all architectural and data model diagrams for the EduAxis S
 
 ### 4. User Role Flow
 **File**: `04-user-role-flow.md`  
-**Description**: Comprehensive feature map for all user roles (Super Admin, Admin, Teacher, Student).
+**Description**: What each role can do (Super Admin, Admin, Teacher, Student).
 
 ### 5. Student Assignment Flow
 **File**: `05-student-assignment-flow.md`  

@@ -1,6 +1,6 @@
 # EduAxis - Complete Feature Mind Map
 
-Comprehensive mind map showing all features organized by role and technical components.
+All features, grouped by role and by part of the system.
 
 ## Contents
 - Multi-Tenant Architecture

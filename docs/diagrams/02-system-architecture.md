@@ -41,7 +41,7 @@ graph TB
         UploadMW[File Upload - Multer]
         LogMW[Request Logger]
         RateMW[Rate Limiter]
-        CSRFMW[CSRF Protection]
+        OriginMW[Origin Check - CORS]
     end
     
     subgraph "Business Logic"
