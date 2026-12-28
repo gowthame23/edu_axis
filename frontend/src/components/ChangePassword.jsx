@@ -6,7 +6,7 @@ const ChangePassword = ({ isOpen, onClose, showNotification }) => {
   const [formData, setFormData] = useState({
     currentPassword: '',
     newPassword: '',
-    confirmPassword: ''
+    confirmPassword: '',
   });
   const [loading, setLoading] = useState(false);
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
@@ -16,21 +16,28 @@ const ChangePassword = ({ isOpen, onClose, showNotification }) => {
   const handleChange = (e) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     // Validation
-    if (!formData.currentPassword || !formData.newPassword || !formData.confirmPassword) {
+    if (
+      !formData.currentPassword ||
+      !formData.newPassword ||
+      !formData.confirmPassword
+    ) {
       showNotification('All fields are required', 'error');
       return;
     }
 
     if (formData.newPassword.length < 6) {
-      showNotification('New password must be at least 6 characters long', 'error');
+      showNotification(
+        'New password must be at least 6 characters long',
+        'error',
+      );
       return;
     }
 
@@ -40,7 +47,10 @@ const ChangePassword = ({ isOpen, onClose, showNotification }) => {
     }
 
     if (formData.currentPassword === formData.newPassword) {
-      showNotification('New password must be different from current password', 'error');
+      showNotification(
+        'New password must be different from current password',
+        'error',
+      );
       return;
     }
 
@@ -48,23 +58,33 @@ const ChangePassword = ({ isOpen, onClose, showNotification }) => {
     try {
       const response = await authAPI.changePassword({
         currentPassword: formData.currentPassword,
-        newPassword: formData.newPassword
+        newPassword: formData.newPassword,
       });
 
       if (response.data.success) {
-        showNotification(response.data.message || 'Password changed successfully', 'success');
+        // The server sets a fresh auth cookie; old tokens stop working.
+        showNotification(
+          response.data.message || 'Password changed successfully',
+          'success',
+        );
         setFormData({
           currentPassword: '',
           newPassword: '',
-          confirmPassword: ''
+          confirmPassword: '',
         });
         onClose();
       } else {
-        showNotification(response.data.message || 'Failed to change password', 'error');
+        showNotification(
+          response.data.message || 'Failed to change password',
+          'error',
+        );
       }
     } catch (error) {
       console.error('Change password error:', error);
-      const errorMsg = error.response?.data?.message || error.message || 'Failed to change password';
+      const errorMsg =
+        error.response?.data?.message ||
+        error.message ||
+        'Failed to change password';
       showNotification(errorMsg, 'error');
     } finally {
       setLoading(false);
@@ -81,7 +101,9 @@ const ChangePassword = ({ isOpen, onClose, showNotification }) => {
             <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
               <Lock className="w-5 h-5 text-purple-600" />
             </div>
-            <h2 className="text-2xl font-bold text-slate-900">Change Password</h2>
+            <h2 className="text-2xl font-bold text-slate-900">
+              Change Password
+            </h2>
           </div>
           <button
             onClick={onClose}
@@ -112,7 +134,11 @@ const ChangePassword = ({ isOpen, onClose, showNotification }) => {
                 onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               >
-                {showCurrentPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                {showCurrentPassword ? (
+                  <EyeOff className="w-5 h-5" />
+                ) : (
+                  <Eye className="w-5 h-5" />
+                )}
               </button>
             </div>
           </div>
@@ -138,7 +164,11 @@ const ChangePassword = ({ isOpen, onClose, showNotification }) => {
                 onClick={() => setShowNewPassword(!showNewPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               >
-                {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                {showNewPassword ? (
+                  <EyeOff className="w-5 h-5" />
+                ) : (
+                  <Eye className="w-5 h-5" />
+                )}
               </button>
             </div>
           </div>
@@ -163,15 +193,21 @@ const ChangePassword = ({ isOpen, onClose, showNotification }) => {
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               >
-                {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                {showConfirmPassword ? (
+                  <EyeOff className="w-5 h-5" />
+                ) : (
+                  <Eye className="w-5 h-5" />
+                )}
               </button>
             </div>
           </div>
 
           {/* Password Requirements */}
-          <div className="p-3 bg-blue-50 rounded-lg border border-blue-100">
-            <p className="text-xs text-blue-800 font-medium mb-1">Password Requirements:</p>
-            <ul className="text-xs text-blue-700 space-y-0.5 list-disc list-inside">
+          <div className="p-3 bg-violet-50 rounded-lg border border-violet-100">
+            <p className="text-xs text-violet-800 font-medium mb-1">
+              Password Requirements:
+            </p>
+            <ul className="text-xs text-violet-700 space-y-0.5 list-disc list-inside">
               <li>At least 6 characters long</li>
               <li>Must be different from current password</li>
             </ul>

@@ -44,10 +44,10 @@ export const AuthProvider = ({ children }) => {
       console.error('Valid user data with role is required for login');
       return false;
     }
-    
+
     dispatch(setUser(userData));
     localStorage.setItem('user', JSON.stringify(userData));
-    
+
     // Navigate to appropriate dashboard
     if (userData.role === 'student') {
       navigate('/student/home');
@@ -56,7 +56,7 @@ export const AuthProvider = ({ children }) => {
     } else if (userData.role === 'admin') {
       navigate('/administrator/home');
     }
-    
+
     return true;
   };
 

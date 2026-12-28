@@ -9,7 +9,7 @@ import {
   AlertCircle,
   RefreshCw,
   CreditCard,
-  Clock
+  Clock,
 } from 'lucide-react';
 
 const AdminPaymentPlans = () => {
@@ -24,16 +24,12 @@ const AdminPaymentPlans = () => {
   const [paymentMethod, setPaymentMethod] = useState('credit_card');
   const [transactionId, setTransactionId] = useState('');
 
-  useEffect(() => {
-    fetchPlansAndSubscription();
-  }, []);
-
   const fetchPlansAndSubscription = async () => {
     try {
       setLoading(true);
       const [plansRes, subscriptionRes] = await Promise.all([
         adminAPI.getAvailablePlans(),
-        adminAPI.getCurrentSubscription()
+        adminAPI.getCurrentSubscription(),
       ]);
 
       setPlans(plansRes.data.data.plans);
@@ -45,6 +41,10 @@ const AdminPaymentPlans = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchPlansAndSubscription();
+  }, []);
 
   const handlePaymentClick = (plan) => {
     setSelectedPlan(plan);
@@ -84,7 +84,7 @@ const AdminPaymentPlans = () => {
       const response = await adminAPI.createSubscriptionRazorpayOrder({
         newPlan: selectedPlan.id,
         billingCycle: billingCycle,
-        paymentMethod: paymentMethod
+        paymentMethod: paymentMethod,
       });
 
       if (response.data.success) {
@@ -96,21 +96,24 @@ const AdminPaymentPlans = () => {
           description: `${selectedPlan.name} Plan Subscription`,
           order_id: response.data.orderId,
           theme: {
-            color: '#dc2626'
+            color: '#dc2626',
           },
           handler: async (rzpResponse) => {
             try {
-              const verifyResponse = await adminAPI.verifySubscriptionRazorpayPayment({
-                paymentId: response.data.paymentId,
-                razorpayOrderId: rzpResponse.razorpay_order_id,
-                razorpayPaymentId: rzpResponse.razorpay_payment_id,
-                razorpaySignature: rzpResponse.razorpay_signature,
-                newPlan: selectedPlan.id,
-                billingCycle
-              });
+              const verifyResponse =
+                await adminAPI.verifySubscriptionRazorpayPayment({
+                  paymentId: response.data.paymentId,
+                  razorpayOrderId: rzpResponse.razorpay_order_id,
+                  razorpayPaymentId: rzpResponse.razorpay_payment_id,
+                  razorpaySignature: rzpResponse.razorpay_signature,
+                  newPlan: selectedPlan.id,
+                  billingCycle,
+                });
 
               if (verifyResponse.data.success) {
-                setPaymentSuccess(`Successfully upgraded to ${selectedPlan.name} plan!`);
+                setPaymentSuccess(
+                  `Successfully upgraded to ${selectedPlan.name} plan!`,
+                );
                 setTimeout(() => {
                   setSelectedPlan(null);
                   setPaymentError('');
@@ -122,9 +125,12 @@ const AdminPaymentPlans = () => {
               }
             } catch (verifyError) {
               console.error('Subscription verify error:', verifyError);
-              setPaymentError(verifyError.response?.data?.message || 'Payment verification failed.');
+              setPaymentError(
+                verifyError.response?.data?.message ||
+                  'Payment verification failed.',
+              );
             }
-          }
+          },
         };
 
         const razorpayCheckout = new window.Razorpay(options);
@@ -135,7 +141,9 @@ const AdminPaymentPlans = () => {
       }
     } catch (error) {
       console.error('Payment error:', error);
-      setPaymentError(error.response?.data?.message || 'Payment failed. Please try again.');
+      setPaymentError(
+        error.response?.data?.message || 'Payment failed. Please try again.',
+      );
     } finally {
       setProcessingPayment(false);
     }
@@ -157,8 +165,12 @@ const AdminPaymentPlans = () => {
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Subscription Plans</h1>
-          <p className="text-slate-600 mt-1">Upgrade your school's plan to unlock more features</p>
+          <h1 className="text-3xl font-bold text-slate-900">
+            Subscription Plans
+          </h1>
+          <p className="text-slate-600 mt-1">
+            Upgrade your school's plan to unlock more features
+          </p>
         </div>
         <button
           onClick={fetchPlansAndSubscription}
@@ -171,29 +183,32 @@ const AdminPaymentPlans = () => {
 
       {/* Current Subscription Info */}
       {currentSubscription && currentSubscription.currentPlan !== 'trial' && (
-        <div className="bg-linear-to-r from-blue-50 to-blue-100 border border-blue-200 rounded-xl p-6">
+        <div className="bg-linear-to-r from-violet-50 to-violet-100 border border-violet-200 rounded-xl p-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <p className="text-blue-600 text-sm font-medium">Current Plan</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1 capitalize">
+              <p className="text-violet-600 text-sm font-medium">Current Plan</p>
+              <p className="text-2xl font-bold text-violet-900 mt-1 capitalize">
                 {currentSubscription.currentPlan}
               </p>
             </div>
             <div>
-              <p className="text-blue-600 text-sm font-medium">Billing Cycle</p>
-              <p className="text-lg font-semibold text-blue-900 mt-1 capitalize">
+              <p className="text-violet-600 text-sm font-medium">Billing Cycle</p>
+              <p className="text-lg font-semibold text-violet-900 mt-1 capitalize">
                 {currentSubscription.billingCycle}
               </p>
             </div>
             <div>
-              <p className="text-blue-600 text-sm font-medium">Students Using</p>
-              <p className="text-lg font-semibold text-blue-900 mt-1">
-                {currentSubscription.totalStudents}/{currentSubscription.maxStudents || 'Unlimited'}
+              <p className="text-violet-600 text-sm font-medium">
+                Students Using
+              </p>
+              <p className="text-lg font-semibold text-violet-900 mt-1">
+                {currentSubscription.totalStudents}/
+                {currentSubscription.maxStudents || 'Unlimited'}
               </p>
             </div>
             <div>
-              <p className="text-blue-600 text-sm font-medium">Expires In</p>
-              <p className="text-lg font-semibold text-blue-900 mt-1">
+              <p className="text-violet-600 text-sm font-medium">Expires In</p>
+              <p className="text-lg font-semibold text-violet-900 mt-1">
                 {currentSubscription.daysRemaining} days
               </p>
             </div>
@@ -201,7 +216,9 @@ const AdminPaymentPlans = () => {
           {currentSubscription.paymentStatus === 'overdue' && (
             <div className="mt-4 p-3 bg-red-100 border border-red-300 rounded-lg flex items-center space-x-2">
               <AlertCircle className="w-5 h-5 text-red-600" />
-              <p className="text-red-800">Your payment is overdue. Please renew your subscription.</p>
+              <p className="text-red-800">
+                Your payment is overdue. Please renew your subscription.
+              </p>
             </div>
           )}
         </div>
@@ -209,7 +226,9 @@ const AdminPaymentPlans = () => {
 
       {/* Billing Cycle Selector */}
       <div className="bg-white rounded-xl shadow-md p-6">
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">Select Billing Cycle</h2>
+        <h2 className="text-lg font-semibold text-slate-900 mb-4">
+          Select Billing Cycle
+        </h2>
         <div className="flex space-x-4">
           <label className="flex items-center space-x-3 cursor-pointer">
             <input
@@ -231,7 +250,9 @@ const AdminPaymentPlans = () => {
               className="w-4 h-4 text-red-600"
             />
             <span className="text-slate-700 font-medium">Annual Billing</span>
-            <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">(Save 17%)</span>
+            <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
+              (Save 17%)
+            </span>
           </label>
         </div>
       </div>
@@ -266,11 +287,16 @@ const AdminPaymentPlans = () => {
                   {billingCycle === 'annual' ? 'Per Year' : 'Per Month'}
                 </p>
                 <p className="text-4xl font-bold text-slate-900">
-                  ₹{(billingCycle === 'annual' ? plan.annualPrice : plan.monthlyPrice).toLocaleString('en-IN')}
+                  ₹
+                  {(billingCycle === 'annual'
+                    ? plan.annualPrice
+                    : plan.monthlyPrice
+                  ).toLocaleString('en-IN')}
                 </p>
                 {billingCycle === 'annual' && (
                   <p className="text-xs text-green-600 font-medium mt-2">
-                    ₹{Math.round(plan.annualPrice / 12).toLocaleString('en-IN')}/month
+                    ₹{Math.round(plan.annualPrice / 12).toLocaleString('en-IN')}
+                    /month
                   </p>
                 )}
               </div>
@@ -304,7 +330,9 @@ const AdminPaymentPlans = () => {
                     {plan.limitations.map((limitation, idx) => (
                       <li key={idx} className="flex items-start space-x-2">
                         <X className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
-                        <span className="text-sm text-slate-600">{limitation}</span>
+                        <span className="text-sm text-slate-600">
+                          {limitation}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -342,7 +370,9 @@ const AdminPaymentPlans = () => {
             <div className="p-6">
               {/* Header */}
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-slate-900">Plan Payment</h2>
+                <h2 className="text-2xl font-bold text-slate-900">
+                  Plan Payment
+                </h2>
                 <button
                   onClick={() => {
                     setSelectedPlan(null);
@@ -360,12 +390,16 @@ const AdminPaymentPlans = () => {
               {/* Order Summary */}
               <div className="mb-6 p-4 bg-slate-50 rounded-lg space-y-3">
                 <div>
-                  <h3 className="font-bold text-slate-900 mb-3">{selectedPlan.name} Plan</h3>
+                  <h3 className="font-bold text-slate-900 mb-3">
+                    {selectedPlan.name} Plan
+                  </h3>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600">Billing Cycle:</span>
                   <span className="font-bold text-slate-900 capitalize">
-                    {billingCycle === 'annual' ? 'Annual (12 months)' : 'Monthly'}
+                    {billingCycle === 'annual'
+                      ? 'Annual (12 months)'
+                      : 'Monthly'}
                   </span>
                 </div>
                 {billingCycle === 'annual' && (
@@ -377,10 +411,13 @@ const AdminPaymentPlans = () => {
                   </div>
                 )}
                 <div className="border-t border-slate-300 pt-3 flex justify-between">
-                  <span className="text-slate-900 font-bold">Total Amount:</span>
+                  <span className="text-slate-900 font-bold">
+                    Total Amount:
+                  </span>
                   <span className="font-bold text-red-600 text-lg">
-                    ₹{(billingCycle === 'annual' 
-                      ? selectedPlan.annualPrice 
+                    ₹
+                    {(billingCycle === 'annual'
+                      ? selectedPlan.annualPrice
                       : selectedPlan.monthlyPrice
                     ).toLocaleString('en-IN')}
                   </span>
@@ -440,10 +477,11 @@ const AdminPaymentPlans = () => {
                 </div>
 
                 {/* Info Box */}
-                <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg flex items-start space-x-2">
-                  <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5 shrink-0" />
-                  <p className="text-sm text-blue-800">
-                    Your subscription will activate immediately after payment confirmation.
+                <div className="p-3 bg-violet-50 border border-violet-200 rounded-lg flex items-start space-x-2">
+                  <AlertCircle className="w-5 h-5 text-violet-600 mt-0.5 shrink-0" />
+                  <p className="text-sm text-violet-800">
+                    Your subscription will activate immediately after payment
+                    confirmation.
                   </p>
                 </div>
 

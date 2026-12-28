@@ -35,7 +35,10 @@ export const store = configureStore({
         ignoredActions: ['persist/PERSIST', 'persist/REHYDRATE'],
       },
     }),
-  devTools: process.env.NODE_ENV !== 'production',
+  devTools:
+    typeof globalThis.process !== 'undefined'
+      ? globalThis.process.env?.NODE_ENV !== 'production'
+      : Boolean(import.meta.env?.DEV),
 });
 
 export const persistor = persistStore(store);

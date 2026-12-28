@@ -11,10 +11,6 @@ export default function StudentMaterials() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
-  useEffect(() => {
-    fetchMaterials();
-  }, []);
-
   const fetchMaterials = async () => {
     try {
       setLoading(true);
@@ -29,13 +25,19 @@ export default function StudentMaterials() {
     }
   };
 
+  useEffect(() => {
+    fetchMaterials();
+  }, []);
+
   // Get unique subjects
-  const subjects = ['all', ...new Set(materials.map(m => m.subject))];
+  const subjects = ['all', ...new Set(materials.map((m) => m.subject))];
 
   // Filter materials
-  const filteredMaterials = materials.filter(material => {
-    const matchesSubject = selectedSubject === 'all' || material.subject === selectedSubject;
-    const matchesSearch = !searchQuery || 
+  const filteredMaterials = materials.filter((material) => {
+    const matchesSubject =
+      selectedSubject === 'all' || material.subject === selectedSubject;
+    const matchesSearch =
+      !searchQuery ||
       material.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       material.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       material.subject.toLowerCase().includes(searchQuery.toLowerCase());
@@ -44,7 +46,10 @@ export default function StudentMaterials() {
 
   // Pagination
   const totalPages = Math.ceil(filteredMaterials.length / itemsPerPage);
-  const paginatedMaterials = filteredMaterials.slice((currentPage - 1) * itemsPerPage, (currentPage) * itemsPerPage);
+  const paginatedMaterials = filteredMaterials.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage,
+  );
 
   // Reset page when filters change
   useEffect(() => {
@@ -56,7 +61,8 @@ export default function StudentMaterials() {
     setSearchQuery('');
     setCurrentPage(1);
   };
-  const hasActiveFilters = selectedSubject !== 'all' || searchQuery.trim() !== '';
+  const hasActiveFilters =
+    selectedSubject !== 'all' || searchQuery.trim() !== '';
 
   const formatFileSize = (bytes) => {
     if (bytes < 1024) return bytes + ' B';
@@ -76,8 +82,12 @@ export default function StudentMaterials() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-slate-900 mb-2">Study Materials</h1>
-        <p className="text-slate-600">Download resources uploaded by your teachers</p>
+        <h1 className="text-3xl font-bold text-slate-900 mb-2">
+          Study Materials
+        </h1>
+        <p className="text-slate-600">
+          Download resources uploaded by your teachers
+        </p>
       </div>
 
       {/* Filters */}
@@ -86,10 +96,15 @@ export default function StudentMaterials() {
           <div className="flex items-center gap-2">
             <Filter className="w-5 h-5 text-slate-600" />
             <h3 className="text-sm font-medium text-slate-700">Filters</h3>
-            <span className="text-xs text-slate-500">({filteredMaterials.length} materials)</span>
+            <span className="text-xs text-slate-500">
+              ({filteredMaterials.length} materials)
+            </span>
           </div>
           {hasActiveFilters && (
-            <button onClick={clearFilters} className="flex items-center gap-1 px-3 py-1 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors">
+            <button
+              onClick={clearFilters}
+              className="flex items-center gap-1 px-3 py-1 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+            >
               <span className="inline-block w-3 h-3">✕</span>
               Clear Filters
             </button>
@@ -104,12 +119,16 @@ export default function StudentMaterials() {
             <select
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
             >
               <option value="all">All Subjects</option>
-              {subjects.filter(s => s !== 'all').map(subject => (
-                <option key={subject} value={subject}>{subject}</option>
-              ))}
+              {subjects
+                .filter((s) => s !== 'all')
+                .map((subject) => (
+                  <option key={subject} value={subject}>
+                    {subject}
+                  </option>
+                ))}
             </select>
           </div>
 
@@ -125,25 +144,27 @@ export default function StudentMaterials() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by title, subject..."
-                className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
               />
             </div>
           </div>
-        </div>  
+        </div>
       </div>
 
       {/* Materials Grid */}
       {loading ? (
         <div className="bg-white rounded-xl shadow-md p-12 text-center border border-slate-100">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-violet-600 mb-4"></div>
           <p className="text-slate-600">Loading materials...</p>
         </div>
       ) : filteredMaterials.length === 0 ? (
         <div className="bg-white rounded-xl shadow-md p-12 text-center border border-slate-100">
           <FileText className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-slate-900 mb-2">No Materials Found</h3>
+          <h3 className="text-xl font-semibold text-slate-900 mb-2">
+            No Materials Found
+          </h3>
           <p className="text-slate-600">
-            {searchQuery 
+            {searchQuery
               ? 'No materials match your search criteria.'
               : 'No study materials have been uploaded for your grade yet.'}
           </p>
@@ -156,17 +177,21 @@ export default function StudentMaterials() {
               className="bg-white rounded-xl shadow-md p-5 border border-slate-100 hover:shadow-lg transition-shadow"
             >
               <div className="flex items-start gap-3 mb-3">
-                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center shrink-0">
-                  <FileText className="w-5 h-5 text-blue-600" />
+                <div className="w-10 h-10 bg-violet-100 rounded-lg flex items-center justify-center shrink-0">
+                  <FileText className="w-5 h-5 text-violet-600" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-slate-900 truncate">{material.title}</h3>
+                  <h3 className="font-semibold text-slate-900 truncate">
+                    {material.title}
+                  </h3>
                   <p className="text-sm text-slate-600">{material.subject}</p>
                 </div>
               </div>
 
               {material.description && (
-                <p className="text-sm text-slate-600 mb-3 line-clamp-2">{material.description}</p>
+                <p className="text-sm text-slate-600 mb-3 line-clamp-2">
+                  {material.description}
+                </p>
               )}
 
               <div className="flex items-center justify-between text-xs text-slate-500 mb-3 pb-3 border-b border-slate-200">
@@ -181,7 +206,7 @@ export default function StudentMaterials() {
                 </div>
                 <button
                   onClick={() => handleDownload(material)}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-sm font-medium"
+                  className="flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-lg transition-colors text-sm font-medium"
                 >
                   <Download className="w-4 h-4" />
                   Download
@@ -197,22 +222,28 @@ export default function StudentMaterials() {
         <div className="mt-6 bg-white rounded-xl shadow-md p-4 border border-slate-100">
           <div className="flex items-center justify-between">
             <p className="text-sm text-slate-600">
-              Showing {(currentPage - 1) * itemsPerPage + 1}-{Math.min(currentPage * itemsPerPage, filteredMaterials.length)} of {filteredMaterials.length} materials
+              Showing {(currentPage - 1) * itemsPerPage + 1}-
+              {Math.min(currentPage * itemsPerPage, filteredMaterials.length)}{' '}
+              of {filteredMaterials.length} materials
               {selectedSubject !== 'all' && ` in ${selectedSubject}`}
             </p>
             {totalPages > 1 && (
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
                   className="p-2 rounded-lg border border-slate-300 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
                   title="Previous page"
                 >
                   ‹
                 </button>
-                <span className="text-sm text-slate-700">Page {currentPage} of {totalPages}</span>
+                <span className="text-sm text-slate-700">
+                  Page {currentPage} of {totalPages}
+                </span>
                 <button
-                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  onClick={() =>
+                    setCurrentPage((p) => Math.min(totalPages, p + 1))
+                  }
                   disabled={currentPage === totalPages}
                   className="p-2 rounded-lg border border-slate-300 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
                   title="Next page"

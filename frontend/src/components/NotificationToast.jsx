@@ -6,11 +6,13 @@ const NotificationToast = ({ notification, onClose }) => {
 
   return (
     <div className="fixed top-20 right-4 z-50 animate-slide-in">
-      <div className={`rounded-lg shadow-lg p-4 max-w-md ${
-        notification.type === 'success' 
-          ? 'bg-green-500 text-white' 
-          : 'bg-red-500 text-white'
-      }`}>
+      <div
+        className={`rounded-lg shadow-lg p-4 max-w-md ${
+          notification.type === 'success'
+            ? 'bg-green-500 text-white'
+            : 'bg-red-500 text-white'
+        }`}
+      >
         <div className="flex items-center justify-between">
           <span className="font-medium">{notification.message}</span>
           <button

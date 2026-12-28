@@ -15,20 +15,14 @@ export const SocketProvider = ({ children }) => {
 
   useEffect(() => {
     if (user) {
-      // Connect to the socket server
-      const newSocket = io(getSocketBaseUrl(), {
-        query: { userId: user.id },
-      });
+      // Connect with the login cookie; the server checks it and picks the rooms
+      const newSocket = io(getSocketBaseUrl(), { withCredentials: true });
 
       setSocket(newSocket);
 
-      newSocket.on('connect', () => {
-        console.log('Socket connected:', newSocket.id);
-      });
+      newSocket.on('connect', () => {});
 
-      newSocket.on('disconnect', () => {
-        console.log('Socket disconnected');
-      });
+      newSocket.on('disconnect', () => {});
 
       // Cleanup on component unmount
       return () => {
@@ -46,8 +40,6 @@ export const SocketProvider = ({ children }) => {
   }, [user]);
 
   return (
-    <SocketContext.Provider value={socket}>
-      {children}
-    </SocketContext.Provider>
+    <SocketContext.Provider value={socket}>{children}</SocketContext.Provider>
   );
 };

@@ -1,15 +1,15 @@
 import React from 'react';
 import { X, RefreshCw, BookOpen } from 'lucide-react';
 
-const CourseDetailsModal = ({ 
-  showCourseModal, 
+const CourseDetailsModal = ({
+  showCourseModal,
   setShowCourseModal,
   selectedCourse,
   setSelectedCourse,
   courseDetails,
   setCourseDetails,
   courseDetailsLoading,
-  fetchCourseDetails
+  fetchCourseDetails,
 }) => {
   if (!showCourseModal) return null;
 
@@ -26,12 +26,16 @@ const CourseDetailsModal = ({
           <h2 className="text-2xl font-bold text-slate-900">Course Details</h2>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => selectedCourse && fetchCourseDetails(selectedCourse._id)}
+              onClick={() =>
+                selectedCourse && fetchCourseDetails(selectedCourse._id)
+              }
               disabled={courseDetailsLoading}
               className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               title="Refresh"
             >
-              <RefreshCw className={`w-4 h-4 ${courseDetailsLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`w-4 h-4 ${courseDetailsLoading ? 'animate-spin' : ''}`}
+              />
               Refresh
             </button>
             <button
@@ -46,7 +50,7 @@ const CourseDetailsModal = ({
         <div className="p-6">
           {courseDetailsLoading ? (
             <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-violet-600"></div>
               <p className="text-slate-600 mt-4">Loading course details...</p>
             </div>
           ) : !courseDetails ? (
@@ -59,29 +63,43 @@ const CourseDetailsModal = ({
               {/* Header Info */}
               <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                 <div>
-                  <h3 className="text-2xl font-bold text-slate-900">{courseDetails.name}</h3>
-                  <p className="text-slate-600 mt-1">Code: {courseDetails.code}</p>
+                  <h3 className="text-2xl font-bold text-slate-900">
+                    {courseDetails.name}
+                  </h3>
+                  <p className="text-slate-600 mt-1">
+                    Code: {courseDetails.code}
+                  </p>
                   {courseDetails.teacherId?.name && (
                     <p className="text-slate-600 mt-1">
                       Instructor: {courseDetails.teacherId.name}
-                      {courseDetails.teacherId.email ? ` • ${courseDetails.teacherId.email}` : ''}
+                      {courseDetails.teacherId.email
+                        ? ` • ${courseDetails.teacherId.email}`
+                        : ''}
                     </p>
                   )}
                 </div>
                 <div className="grid grid-cols-2 gap-3 min-w-[220px]">
                   <div className="bg-slate-50 rounded-lg p-3 text-center">
                     <p className="text-xs text-slate-500">Credits</p>
-                    <p className="text-lg font-bold text-slate-900">{courseDetails.credits ?? '-'}</p>
+                    <p className="text-lg font-bold text-slate-900">
+                      {courseDetails.credits ?? '-'}
+                    </p>
                   </div>
                   <div className="bg-slate-50 rounded-lg p-3 text-center">
                     <p className="text-xs text-slate-500">Semester</p>
-                    <p className="text-lg font-bold text-slate-900">{courseDetails.semester ?? '-'}</p>
+                    <p className="text-lg font-bold text-slate-900">
+                      {courseDetails.semester ?? '-'}
+                    </p>
                   </div>
                   <div className="bg-slate-50 rounded-lg p-3 text-center col-span-2">
                     <p className="text-xs text-slate-500">Status</p>
-                    <span className={`px-3 py-1 text-xs font-medium rounded-full ${
-                      courseDetails.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
-                    }`}>
+                    <span
+                      className={`px-3 py-1 text-xs font-medium rounded-full ${
+                        courseDetails.status === 'active'
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-gray-100 text-gray-700'
+                      }`}
+                    >
                       {courseDetails.status}
                     </span>
                   </div>
@@ -91,42 +109,67 @@ const CourseDetailsModal = ({
               {/* Description */}
               {courseDetails.description && (
                 <div className="p-4 bg-slate-50 rounded-lg border border-slate-200">
-                  <h4 className="font-semibold text-slate-900 mb-2">Description</h4>
-                  <p className="text-slate-700 whitespace-pre-wrap">{courseDetails.description}</p>
+                  <h4 className="font-semibold text-slate-900 mb-2">
+                    Description
+                  </h4>
+                  <p className="text-slate-700 whitespace-pre-wrap">
+                    {courseDetails.description}
+                  </p>
                 </div>
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Recent Assignments */}
                 <div>
-                  <h4 className="font-semibold text-slate-900 mb-3">Most Recent Assignment</h4>
-                  {courseDetails.recentAssignments && courseDetails.recentAssignments.length > 0 ? (
+                  <h4 className="font-semibold text-slate-900 mb-3">
+                    Most Recent Assignment
+                  </h4>
+                  {courseDetails.recentAssignments &&
+                  courseDetails.recentAssignments.length > 0 ? (
                     <div className="p-4 bg-white rounded-lg border border-slate-200 shadow-sm">
-                      <p className="font-medium text-slate-900">{courseDetails.recentAssignments[0].title}</p>
+                      <p className="font-medium text-slate-900">
+                        {courseDetails.recentAssignments[0].title}
+                      </p>
                       <p className="text-sm text-slate-600 mt-1">
-                        Due: {new Date(courseDetails.recentAssignments[0].dueDate).toLocaleDateString()} • {courseDetails.recentAssignments[0].totalMarks || 100} marks
+                        Due:{' '}
+                        {new Date(
+                          courseDetails.recentAssignments[0].dueDate,
+                        ).toLocaleDateString()}{' '}
+                        • {courseDetails.recentAssignments[0].totalMarks || 100}{' '}
+                        marks
                       </p>
                     </div>
                   ) : (
-                    <p className="text-sm text-slate-600">No recent assignments</p>
+                    <p className="text-sm text-slate-600">
+                      No recent assignments
+                    </p>
                   )}
                 </div>
 
                 {/* Recent Announcements */}
                 <div>
-                  <h4 className="font-semibold text-slate-900 mb-3">Most Recent Announcement</h4>
-                  {courseDetails.recentAnnouncements && courseDetails.recentAnnouncements.length > 0 ? (
+                  <h4 className="font-semibold text-slate-900 mb-3">
+                    Most Recent Announcement
+                  </h4>
+                  {courseDetails.recentAnnouncements &&
+                  courseDetails.recentAnnouncements.length > 0 ? (
                     (() => {
                       // Sort announcements by createdAt descending to ensure latest is first
-                      const sortedAnnouncements = [...courseDetails.recentAnnouncements].sort((a, b) => 
-                        new Date(b.createdAt) - new Date(a.createdAt)
+                      const sortedAnnouncements = [
+                        ...courseDetails.recentAnnouncements,
+                      ].sort(
+                        (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
                       );
                       const latestAnnouncement = sortedAnnouncements[0];
                       return (
                         <div className="p-4 bg-white rounded-lg border border-slate-200 shadow-sm">
-                          <p className="font-medium text-slate-900">{latestAnnouncement.title}</p>
+                          <p className="font-medium text-slate-900">
+                            {latestAnnouncement.title}
+                          </p>
                           <p className="text-sm text-slate-600 mt-1">
-                            {new Date(latestAnnouncement.createdAt).toLocaleDateString()}
+                            {new Date(
+                              latestAnnouncement.createdAt,
+                            ).toLocaleDateString()}
                           </p>
                           {latestAnnouncement.content && (
                             <p className="text-sm text-slate-700 mt-1 line-clamp-3">
@@ -137,7 +180,9 @@ const CourseDetailsModal = ({
                       );
                     })()
                   ) : (
-                    <p className="text-sm text-slate-600">No recent announcements</p>
+                    <p className="text-sm text-slate-600">
+                      No recent announcements
+                    </p>
                   )}
                 </div>
               </div>

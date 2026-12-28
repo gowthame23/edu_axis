@@ -9,9 +9,11 @@ export const fetchUsers = createAsyncThunk(
       const response = await adminAPI.getUsers();
       return response.data.users || [];
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch users');
+      return rejectWithValue(
+        error.response?.data?.message || 'Failed to fetch users',
+      );
     }
-  }
+  },
 );
 
 export const createUser = createAsyncThunk(
@@ -21,9 +23,11 @@ export const createUser = createAsyncThunk(
       const response = await adminAPI.createUser(userData);
       return response.data.user;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to create user');
+      return rejectWithValue(
+        error.response?.data?.message || 'Failed to create user',
+      );
     }
-  }
+  },
 );
 
 export const updateUser = createAsyncThunk(
@@ -33,9 +37,11 @@ export const updateUser = createAsyncThunk(
       const response = await adminAPI.updateUser(userId, userData);
       return response.data.user;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to update user');
+      return rejectWithValue(
+        error.response?.data?.message || 'Failed to update user',
+      );
     }
-  }
+  },
 );
 
 export const deleteUser = createAsyncThunk(
@@ -45,9 +51,11 @@ export const deleteUser = createAsyncThunk(
       await adminAPI.deleteUser(userId);
       return userId;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to delete user');
+      return rejectWithValue(
+        error.response?.data?.message || 'Failed to delete user',
+      );
     }
-  }
+  },
 );
 
 const initialState = {
@@ -106,7 +114,9 @@ const usersSlice = createSlice({
       })
       .addCase(updateUser.fulfilled, (state, action) => {
         state.loading = false;
-        const index = state.users.findIndex(u => u._id === action.payload._id);
+        const index = state.users.findIndex(
+          (u) => u._id === action.payload._id,
+        );
         if (index !== -1) {
           state.users[index] = action.payload;
         }
@@ -122,7 +132,7 @@ const usersSlice = createSlice({
       })
       .addCase(deleteUser.fulfilled, (state, action) => {
         state.loading = false;
-        state.users = state.users.filter(u => u._id !== action.payload);
+        state.users = state.users.filter((u) => u._id !== action.payload);
       })
       .addCase(deleteUser.rejected, (state, action) => {
         state.loading = false;
@@ -131,5 +141,6 @@ const usersSlice = createSlice({
   },
 });
 
-export const { setSelectedUser, clearSelectedUser, clearError } = usersSlice.actions;
+export const { setSelectedUser, clearSelectedUser, clearError } =
+  usersSlice.actions;
 export default usersSlice.reducer;

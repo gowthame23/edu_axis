@@ -16,9 +16,11 @@ export const fetchCourses = createAsyncThunk(
       }
       return response.data.courses || [];
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch courses');
+      return rejectWithValue(
+        error.response?.data?.message || 'Failed to fetch courses',
+      );
     }
-  }
+  },
 );
 
 export const createCourse = createAsyncThunk(
@@ -28,9 +30,11 @@ export const createCourse = createAsyncThunk(
       const response = await adminAPI.createCourse(courseData);
       return response.data.course;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to create course');
+      return rejectWithValue(
+        error.response?.data?.message || 'Failed to create course',
+      );
     }
-  }
+  },
 );
 
 export const updateCourse = createAsyncThunk(
@@ -40,9 +44,11 @@ export const updateCourse = createAsyncThunk(
       const response = await adminAPI.updateCourse(courseId, courseData);
       return response.data.course;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to update course');
+      return rejectWithValue(
+        error.response?.data?.message || 'Failed to update course',
+      );
     }
-  }
+  },
 );
 
 export const deleteCourse = createAsyncThunk(
@@ -52,9 +58,11 @@ export const deleteCourse = createAsyncThunk(
       await adminAPI.deleteCourse(courseId);
       return courseId;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to delete course');
+      return rejectWithValue(
+        error.response?.data?.message || 'Failed to delete course',
+      );
     }
-  }
+  },
 );
 
 const initialState = {
@@ -113,7 +121,9 @@ const coursesSlice = createSlice({
       })
       .addCase(updateCourse.fulfilled, (state, action) => {
         state.loading = false;
-        const index = state.courses.findIndex(c => c._id === action.payload._id);
+        const index = state.courses.findIndex(
+          (c) => c._id === action.payload._id,
+        );
         if (index !== -1) {
           state.courses[index] = action.payload;
         }
@@ -129,7 +139,7 @@ const coursesSlice = createSlice({
       })
       .addCase(deleteCourse.fulfilled, (state, action) => {
         state.loading = false;
-        state.courses = state.courses.filter(c => c._id !== action.payload);
+        state.courses = state.courses.filter((c) => c._id !== action.payload);
       })
       .addCase(deleteCourse.rejected, (state, action) => {
         state.loading = false;
@@ -138,5 +148,6 @@ const coursesSlice = createSlice({
   },
 });
 
-export const { setSelectedCourse, clearSelectedCourse, clearError } = coursesSlice.actions;
+export const { setSelectedCourse, clearSelectedCourse, clearError } =
+  coursesSlice.actions;
 export default coursesSlice.reducer;

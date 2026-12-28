@@ -1,5 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
-import { MessageSquare, Send, User, X, Plus, Search, Trash2, Check, CheckCheck, MoreVertical } from 'lucide-react';
+import {
+  MessageSquare,
+  Send,
+  User,
+  X,
+  Plus,
+  Search,
+  Trash2,
+  Check,
+  CheckCheck,
+  MoreVertical,
+} from 'lucide-react';
 import axios from 'axios';
 import { getApiBaseUrl } from '../config/runtime';
 
@@ -61,18 +72,22 @@ export default function StudentInbox({ user, socket }) {
 
     const handleNewMessage = (payload) => {
       const senderId = payload?.sender?._id?.toString();
-      const recipientId = typeof payload.recipient === 'string' ? payload.recipient : payload.recipient?._id?.toString();
+      const recipientId =
+        typeof payload.recipient === 'string'
+          ? payload.recipient
+          : payload.recipient?._id?.toString();
       const currentPartnerId = selectedConversation?.userId?.toString();
       const myId = (user.id || user._id)?.toString();
 
-      const belongsToOpenConversation = currentPartnerId && (
-        senderId === currentPartnerId || recipientId === currentPartnerId
-      );
+      const belongsToOpenConversation =
+        currentPartnerId &&
+        (senderId === currentPartnerId || recipientId === currentPartnerId);
 
       if (belongsToOpenConversation) {
-        setMessages(prev => {
+        setMessages((prev) => {
           // Avoid duplicates by _id
-          if (payload._id && prev.some(m => m._id === payload._id)) return prev;
+          if (payload._id && prev.some((m) => m._id === payload._id))
+            return prev;
           return [...prev, payload];
         });
         // If I am the recipient, mark as read
@@ -86,13 +101,15 @@ export default function StudentInbox({ user, socket }) {
     };
 
     const handleMessageSent = (payload) => {
-      const recipientId = typeof payload.recipient === 'string'
-        ? payload.recipient
-        : payload.recipient?._id?.toString();
+      const recipientId =
+        typeof payload.recipient === 'string'
+          ? payload.recipient
+          : payload.recipient?._id?.toString();
       const currentPartnerId = selectedConversation?.userId?.toString();
       if (currentPartnerId && recipientId === currentPartnerId) {
-        setMessages(prev => {
-          if (payload._id && prev.some(m => m._id === payload._id)) return prev;
+        setMessages((prev) => {
+          if (payload._id && prev.some((m) => m._id === payload._id))
+            return prev;
           return [...prev, payload];
         });
       }
@@ -100,7 +117,7 @@ export default function StudentInbox({ user, socket }) {
     };
 
     const handleMessageDeleted = ({ messageId }) => {
-      setMessages(prev => prev.filter(msg => msg._id !== messageId));
+      setMessages((prev) => prev.filter((msg) => msg._id !== messageId));
     };
 
     const handleConversationDeleted = ({ userId }) => {
@@ -115,12 +132,12 @@ export default function StudentInbox({ user, socket }) {
 
     const handleTypingStart = ({ senderId, senderName }) => {
       if (selectedConversation && senderId === selectedConversation.userId) {
-        setTypingUsers(prev => new Set(prev).add(senderName));
+        setTypingUsers((prev) => new Set(prev).add(senderName));
       }
     };
 
-    const handleTypingStop = ({ senderId }) => {
-      setTypingUsers(prev => {
+    const handleTypingStop = () => {
+      setTypingUsers((prev) => {
         const newSet = new Set(prev);
         // Remove by checking if any name belongs to this sender
         const nameToRemove = Array.from(newSet).find(() => true); // Simplified
@@ -149,13 +166,13 @@ export default function StudentInbox({ user, socket }) {
   const fetchConversations = async () => {
     try {
       const res = await axios.get(`${getApiBaseUrl()}/messages/conversations`, {
-        withCredentials: true
+        withCredentials: true,
       });
       if (res.data.success) {
         const convs = res.data.data || [];
         // Deduplicate conversations by userId to prevent React key warnings
         const uniqueConvs = Array.from(
-          new Map(convs.map(conv => [conv.userId, conv])).values()
+          new Map(convs.map((conv) => [conv.userId, conv])).values(),
         );
         setConversations(uniqueConvs);
       }
@@ -167,7 +184,7 @@ export default function StudentInbox({ user, socket }) {
   const fetchTeachers = async () => {
     try {
       const res = await axios.get(`${getApiBaseUrl()}/student/teachers`, {
-        withCredentials: true
+        withCredentials: true,
       });
       if (res.data.success) {
         setTeachers(res.data.data || []);
@@ -185,7 +202,7 @@ export default function StudentInbox({ user, socket }) {
       setLoading(true);
       setSelectedConversation({ userId, userName, userRole });
       const res = await axios.get(`${getApiBaseUrl()}/messages/${userId}`, {
-        withCredentials: true
+        withCredentials: true,
       });
       if (res.data.success) {
         setMessages(res.data.data || []);
@@ -201,12 +218,16 @@ export default function StudentInbox({ user, socket }) {
 
   const markConversationAsRead = async (senderId) => {
     try {
-      await axios.post(`${getApiBaseUrl()}/messages/read`, { senderId }, { withCredentials: true });
+      await axios.post(
+        `${getApiBaseUrl()}/messages/read`,
+        { senderId },
+        { withCredentials: true },
+      );
       // Update local conversation unread count
-      setConversations(prev =>
-        prev.map(conv =>
-          conv.userId === senderId ? { ...conv, unreadCount: 0 } : conv
-        )
+      setConversations((prev) =>
+        prev.map((conv) =>
+          conv.userId === senderId ? { ...conv, unreadCount: 0 } : conv,
+        ),
       );
     } catch (err) {
       console.error('Failed to mark as read', err);
@@ -221,7 +242,7 @@ export default function StudentInbox({ user, socket }) {
       socket.emit('typing:start', {
         recipientId: selectedConversation.userId,
         senderId: user.id || user._id,
-        senderName: user.name
+        senderName: user.name,
       });
     }
 
@@ -235,7 +256,7 @@ export default function StudentInbox({ user, socket }) {
       setIsTyping(false);
       socket.emit('typing:stop', {
         recipientId: selectedConversation.userId,
-        senderId: user.id || user._id
+        senderId: user.id || user._id,
       });
     }, 2000);
   };
@@ -256,22 +277,22 @@ export default function StudentInbox({ user, socket }) {
       setIsTyping(false);
       socket.emit('typing:stop', {
         recipientId: selectedConversation.userId,
-        senderId: user.id || user._id
+        senderId: user.id || user._id,
       });
     }
 
+    const messageText = newMessage; // Store before clearing
     try {
       setSending(true);
-      const messageText = newMessage; // Store before clearing
       setNewMessage(''); // Clear input immediately for better UX
-      
+
       const res = await axios.post(
         `${getApiBaseUrl()}/messages`,
         {
           recipientId: selectedConversation.userId,
-          text: messageText
+          text: messageText,
         },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       if (res.data.success) {
@@ -294,7 +315,10 @@ export default function StudentInbox({ user, socket }) {
 
     const currentUserId = user.id || user._id;
     // Prevent self-messaging
-    if (selectedTeacher === currentUserId || selectedTeacher === currentUserId?.toString()) {
+    if (
+      selectedTeacher === currentUserId ||
+      selectedTeacher === currentUserId?.toString()
+    ) {
       alert('You cannot send a message to yourself');
       return;
     }
@@ -305,23 +329,27 @@ export default function StudentInbox({ user, socket }) {
         `${getApiBaseUrl()}/messages`,
         {
           recipientId: selectedTeacher,
-          text: newMessageText
+          text: newMessageText,
         },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       if (res.data.success) {
         const sentMsg = res.data.data;
         // Ensure sender info is set
         if (!sentMsg.sender || typeof sentMsg.sender === 'string') {
-          sentMsg.sender = { _id: currentUserId, name: user.name, role: user.role };
+          sentMsg.sender = {
+            _id: currentUserId,
+            name: user.name,
+            role: user.role,
+          };
         }
         setNewMessageText('');
         setShowNewMessageModal(false);
         // Refresh conversations
         await fetchConversations();
         // Open the new conversation
-        const teacher = teachers.find(t => t._id === selectedTeacher);
+        const teacher = teachers.find((t) => t._id === selectedTeacher);
         if (teacher) {
           await fetchMessages(teacher._id, teacher.name, 'teacher');
         }
@@ -338,11 +366,10 @@ export default function StudentInbox({ user, socket }) {
     if (!confirm('Delete this message?')) return;
 
     try {
-      await axios.delete(
-        `${getApiBaseUrl()}/messages/${messageId}`,
-        { withCredentials: true }
-      );
-      setMessages(prev => prev.filter(msg => msg._id !== messageId));
+      await axios.delete(`${getApiBaseUrl()}/messages/${messageId}`, {
+        withCredentials: true,
+      });
+      setMessages((prev) => prev.filter((msg) => msg._id !== messageId));
     } catch (err) {
       console.error('Failed to delete message', err);
       alert('Failed to delete message');
@@ -351,22 +378,26 @@ export default function StudentInbox({ user, socket }) {
 
   const deleteConversation = async () => {
     if (!selectedConversation) return;
-    
-    if (!window.confirm(`Delete entire conversation with ${selectedConversation.userName}? This cannot be undone.`)) {
+
+    if (
+      !window.confirm(
+        `Delete entire conversation with ${selectedConversation.userName}? This cannot be undone.`,
+      )
+    ) {
       return;
     }
 
     try {
       await axios.delete(
         `${getApiBaseUrl()}/messages/conversation/${selectedConversation.userId}`,
-        { withCredentials: true }
+        { withCredentials: true },
       );
-      
+
       // Clear selected conversation and messages
       setSelectedConversation(null);
       setMessages([]);
       setShowDeleteMenu(false);
-      
+
       // Refresh conversations list
       fetchConversations();
     } catch (err) {
@@ -380,8 +411,8 @@ export default function StudentInbox({ user, socket }) {
     setShowNewMessageModal(true);
   };
 
-  const filteredConversations = conversations.filter(conv =>
-    conv.userName.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredConversations = conversations.filter((conv) =>
+    conv.userName.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const formatTime = (date) => {
@@ -390,20 +421,29 @@ export default function StudentInbox({ user, socket }) {
     const diffInHours = (now - msgDate) / (1000 * 60 * 60);
 
     if (diffInHours < 24) {
-      return msgDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      return msgDate.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
     } else if (diffInHours < 48) {
       return 'Yesterday';
     } else {
-      return msgDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      return msgDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      });
     }
   };
 
   const getMessageStatus = (msg) => {
-    const senderId = typeof msg.sender === 'string' ? msg.sender : msg.sender?._id;
+    const senderId =
+      typeof msg.sender === 'string' ? msg.sender : msg.sender?._id;
     const currentUserId = user.id || user._id;
     if (senderId?.toString() !== currentUserId?.toString()) return null;
-    if (msg.status === 'read') return <CheckCheck className="w-4 h-4 text-blue-400" />;
-    if (msg.status === 'delivered') return <CheckCheck className="w-4 h-4 text-slate-400" />;
+    if (msg.status === 'read')
+      return <CheckCheck className="w-4 h-4 text-violet-400" />;
+    if (msg.status === 'delivered')
+      return <CheckCheck className="w-4 h-4 text-slate-400" />;
     return <Check className="w-4 h-4 text-slate-400" />;
   };
 
@@ -417,7 +457,7 @@ export default function StudentInbox({ user, socket }) {
             ${showList && window.innerWidth < 1100 ? 'absolute inset-0 z-30 md:static' : 'md:static'}
           `}
         >
-          <div className="p-4 border-b border-slate-200 bg-linear-to-r from-blue-600 to-blue-700 text-white">
+          <div className="p-4 border-b border-slate-200 bg-linear-to-r from-violet-600 to-violet-700 text-white">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-lg font-bold flex items-center gap-2">
                 <MessageSquare className="w-5 h-5" />
@@ -443,13 +483,13 @@ export default function StudentInbox({ user, socket }) {
             )}
             {/* Search */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-200" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-violet-200" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search conversations..."
-                className="w-full pl-10 pr-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-200 focus:outline-none focus:bg-white/20"
+                className="w-full pl-10 pr-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-violet-200 focus:outline-none focus:bg-white/20"
               />
             </div>
           </div>
@@ -463,7 +503,7 @@ export default function StudentInbox({ user, socket }) {
                 {!searchQuery && (
                   <button
                     onClick={handleNewMessageClick}
-                    className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                    className="text-sm text-violet-600 hover:text-violet-700 font-medium"
                   >
                     Send your first message
                   </button>
@@ -474,25 +514,37 @@ export default function StudentInbox({ user, socket }) {
                 {filteredConversations.map((conv) => (
                   <button
                     key={conv.userId}
-                    onClick={() => fetchMessages(conv.userId, conv.userName, conv.userRole)}
+                    onClick={() =>
+                      fetchMessages(conv.userId, conv.userName, conv.userRole)
+                    }
                     className={`w-full p-4 text-left hover:bg-slate-50 transition-colors ${
-                      selectedConversation?.userId === conv.userId ? 'bg-blue-50 border-l-4 border-blue-600' : ''
+                      selectedConversation?.userId === conv.userId
+                        ? 'bg-violet-50 border-l-4 border-violet-600'
+                        : ''
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center shrink-0">
-                        <User className="w-5 h-5 text-blue-600" />
+                      <div className="w-10 h-10 bg-violet-100 rounded-full flex items-center justify-center shrink-0">
+                        <User className="w-5 h-5 text-violet-600" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-1">
-                          <p className="font-semibold text-slate-900 truncate">{conv.userName}</p>
-                          <span className="text-xs text-slate-500">{formatTime(conv.lastMessageTime)}</span>
+                          <p className="font-semibold text-slate-900 truncate">
+                            {conv.userName}
+                          </p>
+                          <span className="text-xs text-slate-500">
+                            {formatTime(conv.lastMessageTime)}
+                          </span>
                         </div>
-                        <p className="text-xs text-slate-500">{conv.userRole}</p>
-                        <p className="text-xs text-slate-600 truncate mt-1">{conv.lastMessage}</p>
+                        <p className="text-xs text-slate-500">
+                          {conv.userRole}
+                        </p>
+                        <p className="text-xs text-slate-600 truncate mt-1">
+                          {conv.lastMessage}
+                        </p>
                       </div>
                       {conv.unreadCount > 0 && (
-                        <span className="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded-full shrink-0">
+                        <span className="bg-violet-600 text-white text-xs font-bold px-2 py-1 rounded-full shrink-0">
                           {conv.unreadCount}
                         </span>
                       )}
@@ -511,10 +563,12 @@ export default function StudentInbox({ user, socket }) {
               <div className="text-center">
                 <MessageSquare className="w-16 h-16 mx-auto mb-3 text-slate-300" />
                 <p className="text-lg font-medium">Select a conversation</p>
-                <p className="text-sm mb-4">Choose a teacher from the list to view messages</p>
+                <p className="text-sm mb-4">
+                  Choose a teacher from the list to view messages
+                </p>
                 <button
                   onClick={handleNewMessageClick}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-medium flex items-center gap-2 mx-auto"
+                  className="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-lg transition-colors font-medium flex items-center gap-2 mx-auto"
                 >
                   <Plus className="w-4 h-4" />
                   New Message
@@ -524,14 +578,16 @@ export default function StudentInbox({ user, socket }) {
           ) : (
             <>
               {/* Header */}
-              <div className="p-4 border-b border-slate-200 bg-linear-to-r from-blue-600 to-blue-700 text-white flex items-center justify-between relative">
+              <div className="p-4 border-b border-slate-200 bg-linear-to-r from-violet-600 to-violet-700 text-white flex items-center justify-between relative">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
                     <User className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-bold">{selectedConversation.userName}</h3>
-                    <p className="text-xs text-blue-100">
+                    <h3 className="font-bold">
+                      {selectedConversation.userName}
+                    </h3>
+                    <p className="text-xs text-violet-100">
                       {selectedConversation.userRole}
                       {typingUsers.size > 0 && (
                         <span className="ml-2 italic">typing...</span>
@@ -569,9 +625,13 @@ export default function StudentInbox({ user, socket }) {
                   {/* Toggle conversation list on narrow view */}
                   {window.innerWidth < 1100 && (
                     <button
-                      onClick={() => setShowList(prev => !prev)}
+                      onClick={() => setShowList((prev) => !prev)}
                       className="p-2 bg-white/10 hover:bg-white/20 rounded-lg"
-                      title={showList ? 'Hide conversation list' : 'Show conversation list'}
+                      title={
+                        showList
+                          ? 'Hide conversation list'
+                          : 'Show conversation list'
+                      }
                     >
                       <MessageSquare className="w-5 h-5" />
                     </button>
@@ -580,10 +640,13 @@ export default function StudentInbox({ user, socket }) {
               </div>
 
               {/* Messages */}
-              <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50">
+              <div
+                ref={messagesContainerRef}
+                className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50"
+              >
                 {loading ? (
                   <div className="text-center py-8">
-                    <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                    <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-600"></div>
                   </div>
                 ) : messages.length === 0 ? (
                   <div className="text-center py-8 text-slate-500">
@@ -592,22 +655,35 @@ export default function StudentInbox({ user, socket }) {
                 ) : (
                   <>
                     {messages.map((msg, idx) => {
-                      const senderId = typeof msg.sender === 'string' ? msg.sender : msg.sender?._id;
+                      const senderId =
+                        typeof msg.sender === 'string'
+                          ? msg.sender
+                          : msg.sender?._id;
                       const currentUserId = user.id || user._id;
-                      const isOwn = senderId?.toString() === currentUserId?.toString();
-                      
+                      const isOwn =
+                        senderId?.toString() === currentUserId?.toString();
+
                       return (
-                        <div key={idx} className={`flex ${isOwn ? 'justify-end' : 'justify-start'} group`}>
+                        <div
+                          key={idx}
+                          className={`flex ${isOwn ? 'justify-end' : 'justify-start'} group`}
+                        >
                           <div
                             className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg relative ${
                               isOwn
-                                ? 'bg-blue-600 text-white'
+                                ? 'bg-violet-600 text-white'
                                 : 'bg-white text-slate-900 border border-slate-200'
                             }`}
                           >
-                            <p className="text-sm whitespace-pre-wrap wrap-break-word">{msg.text}</p>
-                            <div className={`flex items-center gap-1 mt-1 ${isOwn ? 'justify-end' : 'justify-start'}`}>
-                              <p className={`text-xs ${isOwn ? 'text-blue-100' : 'text-slate-500'}`}>
+                            <p className="text-sm whitespace-pre-wrap wrap-break-word">
+                              {msg.text}
+                            </p>
+                            <div
+                              className={`flex items-center gap-1 mt-1 ${isOwn ? 'justify-end' : 'justify-start'}`}
+                            >
+                              <p
+                                className={`text-xs ${isOwn ? 'text-violet-100' : 'text-slate-500'}`}
+                              >
                                 {formatTime(msg.createdAt)}
                               </p>
                               {getMessageStatus(msg)}
@@ -631,7 +707,10 @@ export default function StudentInbox({ user, socket }) {
               </div>
 
               {/* Input */}
-              <form onSubmit={sendMessage} className="p-3 md:p-4 border-t border-slate-200 bg-white">
+              <form
+                onSubmit={sendMessage}
+                className="p-3 md:p-4 border-t border-slate-200 bg-white"
+              >
                 <div className="flex gap-2 items-end">
                   <input
                     type="text"
@@ -641,13 +720,13 @@ export default function StudentInbox({ user, socket }) {
                       handleTyping();
                     }}
                     placeholder="Type a message..."
-                    className="flex-1 px-3 md:px-4 py-2 md:py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm md:text-base"
+                    className="flex-1 px-3 md:px-4 py-2 md:py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm md:text-base"
                     disabled={sending}
                   />
                   <button
                     type="submit"
                     disabled={sending || !newMessage.trim()}
-                    className="px-3 md:px-4 py-2 md:py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm md:text-base"
+                    className="px-3 md:px-4 py-2 md:py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm md:text-base"
                   >
                     <Send className="w-4 h-4" />
                     Send
@@ -669,13 +748,15 @@ export default function StudentInbox({ user, socket }) {
             >
               <X className="w-5 h-5" />
             </button>
-            
+
             <div className="text-center mb-4">
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                <Send className="w-6 h-6 text-blue-600" />
+              <div className="w-12 h-12 bg-violet-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                <Send className="w-6 h-6 text-violet-600" />
               </div>
               <h2 className="text-xl font-bold text-slate-900">New Message</h2>
-              <p className="text-sm text-slate-600">Send a message to your teacher</p>
+              <p className="text-sm text-slate-600">
+                Send a message to your teacher
+              </p>
             </div>
 
             <form onSubmit={sendNewMessage} className="space-y-4">
@@ -687,7 +768,7 @@ export default function StudentInbox({ user, socket }) {
                   <select
                     value={selectedTeacher}
                     onChange={(e) => setSelectedTeacher(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
                     required
                   >
                     {teachers.map((teacher) => (
@@ -697,7 +778,9 @@ export default function StudentInbox({ user, socket }) {
                     ))}
                   </select>
                 ) : (
-                  <div className="text-center py-4 text-slate-500">Loading teachers...</div>
+                  <div className="text-center py-4 text-slate-500">
+                    Loading teachers...
+                  </div>
                 )}
               </div>
 
@@ -708,12 +791,14 @@ export default function StudentInbox({ user, socket }) {
                 <textarea
                   value={newMessageText}
                   onChange={(e) => setNewMessageText(e.target.value)}
-                  className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                  className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none"
                   placeholder="Type your message here..."
                   rows={5}
                   required
                 />
-                <p className="text-xs text-slate-500 mt-1">{newMessageText.length} characters</p>
+                <p className="text-xs text-slate-500 mt-1">
+                  {newMessageText.length} characters
+                </p>
               </div>
 
               <div className="flex gap-3">
@@ -726,8 +811,10 @@ export default function StudentInbox({ user, socket }) {
                 </button>
                 <button
                   type="submit"
-                  disabled={sending || !newMessageText.trim() || !selectedTeacher}
-                  className="flex-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  disabled={
+                    sending || !newMessageText.trim() || !selectedTeacher
+                  }
+                  className="flex-1 px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {sending ? (
                     <>

@@ -8,12 +8,15 @@ import reducer, {
   setLoading,
   setSidebarOpen,
   showNotification,
-  toggleSidebar
+  toggleSidebar,
 } from './uiSlice';
 
 describe('uiSlice', () => {
   it('creates and hides notifications', () => {
-    const shown = reducer(undefined, showNotification({ message: 'Saved', type: 'success' }));
+    const shown = reducer(
+      undefined,
+      showNotification({ message: 'Saved', type: 'success' }),
+    );
 
     expect(shown.notification.message).toBe('Saved');
     expect(shown.notification.type).toBe('success');
@@ -32,8 +35,14 @@ describe('uiSlice', () => {
   });
 
   it('manages loading and error state by key', () => {
-    const loadingState = reducer(undefined, setLoading({ key: 'dashboard', value: true }));
-    const errorState = reducer(loadingState, setError({ key: 'dashboard', value: 'Failed' }));
+    const loadingState = reducer(
+      undefined,
+      setLoading({ key: 'dashboard', value: true }),
+    );
+    const errorState = reducer(
+      loadingState,
+      setError({ key: 'dashboard', value: 'Failed' }),
+    );
     const clearedErrorState = reducer(errorState, clearError('dashboard'));
     const clearedAllState = reducer(clearedErrorState, clearAllErrors());
 

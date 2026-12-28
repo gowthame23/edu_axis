@@ -15,18 +15,13 @@ export default function TeacherMaterials() {
     description: '',
     grade: '',
     courseId: '',
-    file: null
+    file: null,
   });
   const [filters, setFilters] = useState({
     grade: '',
     courseId: '',
-    search: ''
+    search: '',
   });
-
-  useEffect(() => {
-    fetchCourses();
-    fetchMaterials();
-  }, []);
 
   const fetchCourses = async () => {
     try {
@@ -53,18 +48,23 @@ export default function TeacherMaterials() {
     }
   };
 
+  useEffect(() => {
+    fetchCourses();
+    fetchMaterials();
+  }, []);
+
   // Get courses filtered by selected grade (for upload form)
-  const coursesForGrade = formData.grade 
-    ? courses.filter(c => c.grade.toString() === formData.grade)
+  const coursesForGrade = formData.grade
+    ? courses.filter((c) => c.grade.toString() === formData.grade)
     : [];
 
   // Get courses filtered by selected grade (for filter)
-  const coursesForFilter = filters.grade 
-    ? courses.filter(c => c.grade.toString() === filters.grade)
+  const coursesForFilter = filters.grade
+    ? courses.filter((c) => c.grade.toString() === filters.grade)
     : [];
 
   // Filter materials based on selected filters
-  const filteredMaterials = materials.filter(material => {
+  const filteredMaterials = materials.filter((material) => {
     if (filters.grade && material.grade.toString() !== filters.grade) {
       return false;
     }
@@ -84,7 +84,7 @@ export default function TeacherMaterials() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!formData.file) {
       showNotification('Please select a file', 'error');
       return;
@@ -100,16 +100,25 @@ export default function TeacherMaterials() {
       data.append('file', formData.file);
 
       const response = await teacherAPI.uploadStudyMaterial(data);
-      
+
       if (response.data.success) {
         showNotification('Study material uploaded successfully', 'success');
-        setFormData({ title: '', description: '', grade: '', courseId: '', file: null });
+        setFormData({
+          title: '',
+          description: '',
+          grade: '',
+          courseId: '',
+          file: null,
+        });
         document.getElementById('file-input').value = '';
         fetchMaterials();
       }
     } catch (error) {
       console.error('Error uploading material:', error);
-      showNotification(error.response?.data?.message || 'Failed to upload material', 'error');
+      showNotification(
+        error.response?.data?.message || 'Failed to upload material',
+        'error',
+      );
     } finally {
       setUploading(false);
     }
@@ -151,10 +160,14 @@ export default function TeacherMaterials() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-slate-900 mb-6">Study Materials</h1>
+      <h1 className="text-3xl font-bold text-slate-900 mb-6">
+        Study Materials
+      </h1>
 
       {notification && (
-        <div className={`mb-4 p-4 rounded-lg ${notification.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+        <div
+          className={`mb-4 p-4 rounded-lg ${notification.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}
+        >
           {notification.message}
         </div>
       )}
@@ -175,7 +188,9 @@ export default function TeacherMaterials() {
               <input
                 type="text"
                 value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, title: e.target.value })
+                }
                 required
                 className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 placeholder="e.g., Chapter 5 Notes"
@@ -188,7 +203,9 @@ export default function TeacherMaterials() {
               </label>
               <textarea
                 value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, description: e.target.value })
+                }
                 rows="3"
                 className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 placeholder="Brief description of the material"
@@ -202,14 +219,24 @@ export default function TeacherMaterials() {
                 </label>
                 <select
                   value={formData.grade}
-                  onChange={(e) => setFormData({ ...formData, grade: e.target.value, courseId: '' })}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      grade: e.target.value,
+                      courseId: '',
+                    })
+                  }
                   required
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 >
                   <option value="">Select Grade</option>
-                  {[...new Set(courses.map(c => c.grade))].sort((a, b) => a - b).map(g => (
-                    <option key={g} value={g}>Grade {g}</option>
-                  ))}
+                  {[...new Set(courses.map((c) => c.grade))]
+                    .sort((a, b) => a - b)
+                    .map((g) => (
+                      <option key={g} value={g}>
+                        Grade {g}
+                      </option>
+                    ))}
                 </select>
               </div>
 
@@ -219,13 +246,15 @@ export default function TeacherMaterials() {
                 </label>
                 <select
                   value={formData.courseId}
-                  onChange={(e) => setFormData({ ...formData, courseId: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, courseId: e.target.value })
+                  }
                   required
                   disabled={!formData.grade}
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent disabled:bg-slate-100"
                 >
                   <option value="">Select Course</option>
-                  {coursesForGrade.map(course => (
+                  {coursesForGrade.map((course) => (
                     <option key={course._id} value={course._id}>
                       {course.name} ({course.code})
                     </option>
@@ -241,7 +270,9 @@ export default function TeacherMaterials() {
               <input
                 id="file-input"
                 type="file"
-                onChange={(e) => setFormData({ ...formData, file: e.target.files[0] })}
+                onChange={(e) =>
+                  setFormData({ ...formData, file: e.target.files[0] })
+                }
                 required
                 accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.zip"
                 className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
@@ -268,7 +299,7 @@ export default function TeacherMaterials() {
         {/* Materials List */}
         <div className="bg-white rounded-xl shadow-md p-6 border border-slate-100">
           <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <FileText className="w-6 h-6 text-blue-600" />
+            <FileText className="w-6 h-6 text-violet-600" />
             My Uploaded Materials
           </h2>
 
@@ -280,31 +311,45 @@ export default function TeacherMaterials() {
                 type="text"
                 placeholder="Search materials..."
                 value={filters.search}
-                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-                className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                onChange={(e) =>
+                  setFilters({ ...filters, search: e.target.value })
+                }
+                className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
               />
             </div>
-            
+
             <div className="grid grid-cols-2 gap-3">
               <select
                 value={filters.grade}
-                onChange={(e) => setFilters({ ...filters, grade: e.target.value, courseId: '' })}
-                className="px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                onChange={(e) =>
+                  setFilters({
+                    ...filters,
+                    grade: e.target.value,
+                    courseId: '',
+                  })
+                }
+                className="px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent text-sm"
               >
                 <option value="">All Grades</option>
-                {[...new Set(courses.map(c => c.grade))].sort((a, b) => a - b).map(g => (
-                  <option key={g} value={g}>Grade {g}</option>
-                ))}
+                {[...new Set(courses.map((c) => c.grade))]
+                  .sort((a, b) => a - b)
+                  .map((g) => (
+                    <option key={g} value={g}>
+                      Grade {g}
+                    </option>
+                  ))}
               </select>
 
               <select
                 value={filters.courseId}
-                onChange={(e) => setFilters({ ...filters, courseId: e.target.value })}
+                onChange={(e) =>
+                  setFilters({ ...filters, courseId: e.target.value })
+                }
                 disabled={!filters.grade}
-                className="px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm disabled:bg-slate-100"
+                className="px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent text-sm disabled:bg-slate-100"
               >
                 <option value="">All Courses</option>
-                {coursesForFilter.map(course => (
+                {coursesForFilter.map((course) => (
                   <option key={course._id} value={course._id}>
                     {course.name}
                   </option>
@@ -337,12 +382,17 @@ export default function TeacherMaterials() {
                 >
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex-1">
-                      <h3 className="font-semibold text-slate-900">{material.title}</h3>
+                      <h3 className="font-semibold text-slate-900">
+                        {material.title}
+                      </h3>
                       <p className="text-sm text-slate-600 mt-1">
-                        Grade {material.grade} • {material.courseId?.name || material.subject}
+                        Grade {material.grade} •{' '}
+                        {material.courseId?.name || material.subject}
                       </p>
                       {material.description && (
-                        <p className="text-sm text-slate-500 mt-1">{material.description}</p>
+                        <p className="text-sm text-slate-500 mt-1">
+                          {material.description}
+                        </p>
                       )}
                     </div>
                     <button
@@ -360,7 +410,9 @@ export default function TeacherMaterials() {
                       <span>{material.fileName}</span>
                       <span>({formatFileSize(material.fileSize)})</span>
                     </div>
-                    <span>{new Date(material.createdAt).toLocaleDateString()}</span>
+                    <span>
+                      {new Date(material.createdAt).toLocaleDateString()}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -378,9 +430,12 @@ export default function TeacherMaterials() {
                 <Trash2 className="w-6 h-6 text-red-600" />
               </div>
             </div>
-            <h3 className="text-xl font-bold text-slate-900 text-center mb-2">Delete Study Material?</h3>
+            <h3 className="text-xl font-bold text-slate-900 text-center mb-2">
+              Delete Study Material?
+            </h3>
             <p className="text-sm text-slate-600 text-center mb-6">
-              Are you sure you want to delete this study material? This action cannot be undone and students will no longer have access to it.
+              Are you sure you want to delete this study material? This action
+              cannot be undone and students will no longer have access to it.
             </p>
             <div className="flex gap-3">
               <button

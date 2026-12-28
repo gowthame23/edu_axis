@@ -8,7 +8,7 @@ import {
   Trash2,
   Check,
   CheckCheck,
-  MoreVertical
+  MoreVertical,
 } from 'lucide-react';
 import axios from 'axios';
 import { getApiBaseUrl } from '../config/runtime';
@@ -44,14 +44,68 @@ export default function TeacherInbox({ user, socket }) {
     return () => window.removeEventListener('resize', handleResize);
   }, [selectedConversation]);
 
-  const API_BASE =
-    getApiBaseUrl();
+  const API_BASE = getApiBaseUrl();
 
   // Auto-scroll inside the messages panel only to avoid page scroll jumps
   const scrollToBottom = () => {
     const el = messagesContainerRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
+  };
+
+  const fetchConversations = async () => {
+    try {
+      const res = await axios.get(`${API_BASE}/messages/conversations`, {
+        withCredentials: true,
+      });
+      if (res.data.success) {
+        const convs = res.data.data || [];
+        // Deduplicate conversations by userId to prevent React key warnings
+        const uniqueConvs = Array.from(
+          new Map(convs.map((conv) => [conv.userId, conv])).values(),
+        );
+        setConversations(uniqueConvs);
+      }
+    } catch (err) {
+      console.error('Failed to fetch conversations', err);
+    }
+  };
+
+  const fetchMessages = async (userId, userName, userRole) => {
+    try {
+      setLoading(true);
+      setSelectedConversation({ userId, userName, userRole });
+      const res = await axios.get(`${API_BASE}/messages/${userId}`, {
+        withCredentials: true,
+      });
+      if (res.data.success) {
+        setMessages(res.data.data || []);
+        // Mark as read
+        markConversationAsRead(userId);
+      }
+    } catch (err) {
+      console.error('Failed to fetch messages', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const markConversationAsRead = async (senderId) => {
+    try {
+      await axios.post(
+        `${API_BASE}/messages/read`,
+        { senderId },
+        { withCredentials: true },
+      );
+      // Update local conversation unread count
+      setConversations((prev) =>
+        prev.map((conv) =>
+          conv.userId === senderId ? { ...conv, unreadCount: 0 } : conv,
+        ),
+      );
+    } catch (err) {
+      console.error('Failed to mark as read', err);
+    }
   };
 
   useEffect(() => {
@@ -75,10 +129,7 @@ export default function TeacherInbox({ user, socket }) {
           : payload.sender?._id;
 
       // If message is for current conversation, add it
-      if (
-        selectedConversation &&
-        senderId === selectedConversation.userId
-      ) {
+      if (selectedConversation && senderId === selectedConversation.userId) {
         setMessages((prev) => [...prev, payload]);
         // Mark as read automatically
         if (senderId) {
@@ -91,14 +142,15 @@ export default function TeacherInbox({ user, socket }) {
 
     const handleMessageSent = (payload) => {
       // Add sent message to current conversation if it matches
-      const recipientId = typeof payload.recipient === 'string' 
-        ? payload.recipient 
-        : payload.recipient?._id;
-      
+      const recipientId =
+        typeof payload.recipient === 'string'
+          ? payload.recipient
+          : payload.recipient?._id;
+
       if (selectedConversation && recipientId === selectedConversation.userId) {
         setMessages((prev) => {
           // Check if message already exists to avoid duplicates
-          const exists = prev.some(msg => msg._id === payload._id);
+          const exists = prev.some((msg) => msg._id === payload._id);
           if (exists) return prev;
           return [...prev, payload];
         });
@@ -160,61 +212,6 @@ export default function TeacherInbox({ user, socket }) {
     };
   }, [socket, selectedConversation]);
 
-  const fetchConversations = async () => {
-    try {
-      const res = await axios.get(`${API_BASE}/messages/conversations`, {
-        withCredentials: true
-      });
-      if (res.data.success) {
-        const convs = res.data.data || [];
-        // Deduplicate conversations by userId to prevent React key warnings
-        const uniqueConvs = Array.from(
-          new Map(convs.map(conv => [conv.userId, conv])).values()
-        );
-        setConversations(uniqueConvs);
-      }
-    } catch (err) {
-      console.error('Failed to fetch conversations', err);
-    }
-  };
-
-  const fetchMessages = async (userId, userName, userRole) => {
-    try {
-      setLoading(true);
-      setSelectedConversation({ userId, userName, userRole });
-      const res = await axios.get(`${API_BASE}/messages/${userId}`, {
-        withCredentials: true
-      });
-      if (res.data.success) {
-        setMessages(res.data.data || []);
-        // Mark as read
-        markConversationAsRead(userId);
-      }
-    } catch (err) {
-      console.error('Failed to fetch messages', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const markConversationAsRead = async (senderId) => {
-    try {
-      await axios.post(
-        `${API_BASE}/messages/read`,
-        { senderId },
-        { withCredentials: true }
-      );
-      // Update local conversation unread count
-      setConversations((prev) =>
-        prev.map((conv) =>
-          conv.userId === senderId ? { ...conv, unreadCount: 0 } : conv
-        )
-      );
-    } catch (err) {
-      console.error('Failed to mark as read', err);
-    }
-  };
-
   const handleTyping = () => {
     if (!socket || !selectedConversation) return;
 
@@ -223,7 +220,7 @@ export default function TeacherInbox({ user, socket }) {
       socket.emit('typing:start', {
         recipientId: selectedConversation.userId,
         senderId: user.id || user._id,
-        senderName: user.name
+        senderName: user.name,
       });
     }
 
@@ -237,7 +234,7 @@ export default function TeacherInbox({ user, socket }) {
       setIsTyping(false);
       socket.emit('typing:stop', {
         recipientId: selectedConversation.userId,
-        senderId: user.id || user._id
+        senderId: user.id || user._id,
       });
     }, 2000);
   };
@@ -258,22 +255,22 @@ export default function TeacherInbox({ user, socket }) {
       setIsTyping(false);
       socket.emit('typing:stop', {
         recipientId: selectedConversation.userId,
-        senderId: user.id || user._id
+        senderId: user.id || user._id,
       });
     }
 
+    const messageText = newMessage; // Store before clearing
     try {
       setSending(true);
-      const messageText = newMessage; // Store before clearing
       setNewMessage(''); // Clear input immediately for better UX
-      
+
       const res = await axios.post(
         `${API_BASE}/messages`,
         {
           recipientId: selectedConversation.userId,
-          text: messageText
+          text: messageText,
         },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       if (res.data.success) {
@@ -295,7 +292,7 @@ export default function TeacherInbox({ user, socket }) {
 
     try {
       await axios.delete(`${API_BASE}/messages/${messageId}`, {
-        withCredentials: true
+        withCredentials: true,
       });
       setMessages((prev) => prev.filter((msg) => msg._id !== messageId));
     } catch (err) {
@@ -306,21 +303,28 @@ export default function TeacherInbox({ user, socket }) {
 
   const deleteConversation = async () => {
     if (!selectedConversation) return;
-    
-    if (!window.confirm(`Delete entire conversation with ${selectedConversation.userName}? This cannot be undone.`)) {
+
+    if (
+      !window.confirm(
+        `Delete entire conversation with ${selectedConversation.userName}? This cannot be undone.`,
+      )
+    ) {
       return;
     }
 
     try {
-      await axios.delete(`${API_BASE}/messages/conversation/${selectedConversation.userId}`, {
-        withCredentials: true
-      });
-      
+      await axios.delete(
+        `${API_BASE}/messages/conversation/${selectedConversation.userId}`,
+        {
+          withCredentials: true,
+        },
+      );
+
       // Clear selected conversation and messages
       setSelectedConversation(null);
       setMessages([]);
       setShowDeleteMenu(false);
-      
+
       // Refresh conversations list
       fetchConversations();
     } catch (err) {
@@ -330,7 +334,7 @@ export default function TeacherInbox({ user, socket }) {
   };
 
   const filteredConversations = conversations.filter((conv) =>
-    conv.userName.toLowerCase().includes(searchQuery.toLowerCase())
+    conv.userName.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const formatTime = (date) => {
@@ -341,14 +345,14 @@ export default function TeacherInbox({ user, socket }) {
     if (diffInHours < 24) {
       return msgDate.toLocaleTimeString('en-US', {
         hour: '2-digit',
-        minute: '2-digit'
+        minute: '2-digit',
       });
     } else if (diffInHours < 48) {
       return 'Yesterday';
     } else {
       return msgDate.toLocaleDateString('en-US', {
         month: 'short',
-        day: 'numeric'
+        day: 'numeric',
       });
     }
   };
@@ -378,7 +382,7 @@ export default function TeacherInbox({ user, socket }) {
           ${showList ? 'block' : 'hidden md:block'}
           ${showList && window.innerWidth < 1100 ? 'absolute inset-0 z-30 md:static' : 'md:static'}`}
       >
-        <div className="p-4 border-b border-slate-200 bg-linear-to-r from-purple-600 to-purple-700 text-white">
+        <div className="p-4 border-b border-slate-200 bg-linear-to-r from-violet-600 to-violet-700 text-white">
           <h2 className="text-lg font-bold flex items-center gap-2">
             <MessageSquare className="w-5 h-5" />
             Conversations
@@ -469,7 +473,7 @@ export default function TeacherInbox({ user, socket }) {
         ) : (
           <>
             {/* Header */}
-            <div className="p-4 border-b border-slate-200 bg-linear-to-r from-purple-600 to-purple-700 text-white flex items-center justify-between relative">
+            <div className="p-4 border-b border-slate-200 bg-linear-to-r from-violet-600 to-violet-700 text-white flex items-center justify-between relative">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
                   <User className="w-5 h-5" />
@@ -503,9 +507,13 @@ export default function TeacherInbox({ user, socket }) {
               </div>
               {window.innerWidth < 1100 && (
                 <button
-                  onClick={() => setShowList(prev => !prev)}
+                  onClick={() => setShowList((prev) => !prev)}
                   className="absolute top-4 left-4 p-2 bg-white/10 hover:bg-white/20 rounded-lg"
-                  title={showList ? 'Hide conversation list' : 'Show conversation list'}
+                  title={
+                    showList
+                      ? 'Hide conversation list'
+                      : 'Show conversation list'
+                  }
                 >
                   <MessageSquare className="w-5 h-5" />
                 </button>
@@ -513,7 +521,10 @@ export default function TeacherInbox({ user, socket }) {
             </div>
 
             {/* Messages */}
-            <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50">
+            <div
+              ref={messagesContainerRef}
+              className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50"
+            >
               {loading ? (
                 <div className="text-center py-8">
                   <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600" />

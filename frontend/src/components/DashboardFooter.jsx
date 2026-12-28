@@ -11,16 +11,16 @@ export default function DashboardFooter() {
           <div>
             <h3 className="text-lg font-bold text-slate-900 mb-3">EduAxis</h3>
             <p className="text-slate-600 text-sm">
-              Comprehensive school management system designed to streamline 
-              academic operations and enhance learning experiences.
+              School management for admins, teachers and students: classes,
+              attendance, marks, fees and the library in one place.
             </p>
           </div>
- 
-        
 
           {/* Contact Info */}
           <div>
-            <h3 className="text-lg font-bold text-slate-900 mb-3">Contact Us</h3>
+            <h3 className="text-lg font-bold text-slate-900 mb-3">
+              Contact Us
+            </h3>
             <ul className="space-y-2 text-sm text-slate-600">
               <li className="flex items-center space-x-2">
                 <Mail className="w-4 h-4" />
@@ -43,7 +43,6 @@ export default function DashboardFooter() {
           <p className="text-sm text-slate-600">
             © {currentYear} EduAxis. All rights reserved.
           </p>
-          
         </div>
       </div>
     </footer>

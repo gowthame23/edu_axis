@@ -1,7 +1,8 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { authAPI } from '../../services/api';
 
-const getStorage = () => (typeof localStorage !== 'undefined' ? localStorage : null);
+const getStorage = () =>
+  typeof localStorage !== 'undefined' ? localStorage : null;
 
 // Async thunks
 export const loginUser = createAsyncThunk(
@@ -13,7 +14,7 @@ export const loginUser = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || 'Login failed');
     }
-  }
+  },
 );
 
 export const registerUser = createAsyncThunk(
@@ -23,9 +24,11 @@ export const registerUser = createAsyncThunk(
       const response = await authAPI.register(userData);
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Registration failed');
+      return rejectWithValue(
+        error.response?.data?.message || 'Registration failed',
+      );
     }
-  }
+  },
 );
 
 export const logoutUser = createAsyncThunk(
@@ -37,12 +40,11 @@ export const logoutUser = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || 'Logout failed');
     }
-  }
+  },
 );
 
 const initialState = {
   user: null,
-  token: getStorage()?.getItem('authToken') || null,
   isAuthenticated: false,
   loading: false,
   error: null,
@@ -61,7 +63,6 @@ const authSlice = createSlice({
     },
     clearAuth: (state) => {
       state.user = null;
-      state.token = null;
       state.isAuthenticated = false;
       state.error = null;
     },
@@ -76,14 +77,10 @@ const authSlice = createSlice({
       .addCase(loginUser.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload.user;
-        state.token = action.payload.token || null;
         state.isAuthenticated = true;
         state.error = null;
-        // Store user in localStorage for persistence
+        // Keep only the (non-secret) user profile; the token stays in the httpOnly cookie
         getStorage()?.setItem('user', JSON.stringify(action.payload.user));
-        if (action.payload.token) {
-          getStorage()?.setItem('authToken', action.payload.token);
-        }
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
@@ -98,13 +95,9 @@ const authSlice = createSlice({
       .addCase(registerUser.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload.user;
-        state.token = action.payload.token || null;
         state.isAuthenticated = true;
         state.error = null;
         getStorage()?.setItem('user', JSON.stringify(action.payload.user));
-        if (action.payload.token) {
-          getStorage()?.setItem('authToken', action.payload.token);
-        }
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;
@@ -117,7 +110,6 @@ const authSlice = createSlice({
       .addCase(logoutUser.fulfilled, (state) => {
         state.loading = false;
         state.user = null;
-        state.token = null;
         state.isAuthenticated = false;
         state.error = null;
         getStorage()?.removeItem('user');
@@ -127,7 +119,6 @@ const authSlice = createSlice({
         state.loading = false;
         // Still clear auth on logout failure
         state.user = null;
-        state.token = null;
         state.isAuthenticated = false;
         getStorage()?.removeItem('user');
         getStorage()?.removeItem('authToken');

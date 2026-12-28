@@ -36,40 +36,49 @@ export default function TeacherTimetable() {
   return (
     <div>
       <h1 className="text-3xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-        <Calendar className="w-7 h-7"/> My Timetables
+        <Calendar className="w-7 h-7" /> My Timetables
       </h1>
-      
+
       {loading ? (
         <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-violet-600"></div>
           <p className="text-slate-600 mt-4">Loading timetables...</p>
         </div>
       ) : timetables.length === 0 ? (
         <div className="bg-white rounded-xl shadow-md p-12 text-center border border-slate-100">
           <FileText className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-          <p className="text-slate-600 text-lg">No timetables found for classes you teach</p>
+          <p className="text-slate-600 text-lg">
+            No timetables found for classes you teach
+          </p>
         </div>
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {timetables.map((tt) => (
-              <div key={tt._id} className="bg-white rounded-xl shadow-md p-6 border border-slate-100 hover:shadow-lg transition-shadow">
+              <div
+                key={tt._id}
+                className="bg-white rounded-xl shadow-md p-6 border border-slate-100 hover:shadow-lg transition-shadow"
+              >
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-xl font-bold text-slate-900">
                     Grade {tt.grade} - Section {tt.section}
                   </h3>
-                  <Calendar className="w-8 h-8 text-blue-500" />
+                  <Calendar className="w-8 h-8 text-violet-500" />
                 </div>
-                
+
                 <div className="space-y-2 mb-4">
                   <p className="text-sm text-slate-600">
-                    <span className="font-medium">Academic Year:</span> {tt.academicYear}
+                    <span className="font-medium">Academic Year:</span>{' '}
+                    {tt.academicYear}
                   </p>
                   <p className="text-sm text-slate-600">
                     <span className="font-medium">Semester:</span> {tt.semester}
                   </p>
                   {tt.file?.filename && (
-                    <p className="text-xs text-slate-500 mt-2 truncate" title={tt.file.filename}>
+                    <p
+                      className="text-xs text-slate-500 mt-2 truncate"
+                      title={tt.file.filename}
+                    >
                       {tt.file.filename}
                     </p>
                   )}
@@ -78,15 +87,15 @@ export default function TeacherTimetable() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleViewTimetable(tt)}
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium text-sm transition-colors"
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-lg font-medium text-sm transition-colors"
                   >
-                    <Eye className="w-4 h-4"/> View
+                    <Eye className="w-4 h-4" /> View
                   </button>
                   <button
                     onClick={() => handleDownload(tt)}
                     className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium text-sm transition-colors"
                   >
-                    <Download className="w-4 h-4"/> Download
+                    <Download className="w-4 h-4" /> Download
                   </button>
                 </div>
               </div>
@@ -100,14 +109,17 @@ export default function TeacherTimetable() {
                 <div className="flex items-center justify-between p-4 border-b border-slate-200">
                   <div>
                     <h3 className="text-lg font-semibold text-slate-900">
-                      Timetable - Grade {selectedTimetable.grade} Section {selectedTimetable.section}
+                      Timetable - Grade {selectedTimetable.grade} Section{' '}
+                      {selectedTimetable.section}
                     </h3>
                     <p className="text-sm text-slate-600">
-                      {selectedTimetable.academicYear} | Semester {selectedTimetable.semester}
+                      {selectedTimetable.academicYear} | Semester{' '}
+                      {selectedTimetable.semester}
                     </p>
                   </div>
                   <button
                     onClick={() => setSelectedTimetable(null)}
+                    aria-label="Close"
                     className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
                   >
                     <X className="w-5 h-5 text-slate-600" />

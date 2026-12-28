@@ -4,3 +4,8 @@ npm-debug.log
 test-reports
 .git
 .github
+
+# Local env files stay out of the image (build settings come from build args)
+.env
+.env.*
+!.env.example

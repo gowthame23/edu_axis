@@ -32,11 +32,17 @@ export default function BulkImportExport({ showNotification }) {
       const summary = response?.data?.summary;
       const created = summary?.created ?? 0;
       const skipped = summary?.skipped ?? 0;
-      showNotification(`Import completed: ${created} created, ${skipped} skipped`, 'success');
+      showNotification(
+        `Import completed: ${created} created, ${skipped} skipped`,
+        'success',
+      );
       setImportFile(null);
     } catch (err) {
       console.error('Import error:', err);
-      showNotification(err?.response?.data?.message || 'Failed to import data', 'error');
+      showNotification(
+        err?.response?.data?.message || 'Failed to import data',
+        'error',
+      );
     } finally {
       setLoading(false);
     }
@@ -45,20 +51,28 @@ export default function BulkImportExport({ showNotification }) {
   const handleExport = async (dataType) => {
     try {
       setLoading(true);
-      
+
       // Export based on type
-      const response = await adminAPI.exportPayments({ format: 'csv', type: dataType });
-      
+      const response = await adminAPI.exportPayments({
+        format: 'csv',
+        type: dataType,
+      });
+
       // Create download link
-      const url = window.URL.createObjectURL(new Blob([response.data], { type: 'text/csv;charset=utf-8;' }));
+      const url = window.URL.createObjectURL(
+        new Blob([response.data], { type: 'text/csv;charset=utf-8;' }),
+      );
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `${dataType}_export_${new Date().toISOString().split('T')[0]}.csv`);
+      link.setAttribute(
+        'download',
+        `${dataType}_export_${new Date().toISOString().split('T')[0]}.csv`,
+      );
       document.body.appendChild(link);
       link.click();
       link.parentNode.removeChild(link);
       window.URL.revokeObjectURL(url);
-      
+
       showNotification('Data exported successfully!', 'success');
     } catch (err) {
       console.error('Export error:', err);
@@ -73,17 +87,19 @@ export default function BulkImportExport({ showNotification }) {
       {/* Bulk Import */}
       <div className="bg-white p-6 rounded-xl shadow-md">
         <h3 className="text-lg font-semibold text-slate-900 mb-4 flex items-center space-x-2">
-          <Upload className="w-5 h-5 text-blue-600" />
+          <Upload className="w-5 h-5 text-violet-600" />
           <span>Bulk Import</span>
         </h3>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">Import Type</label>
+            <label className="block text-sm font-medium text-slate-700 mb-2">
+              Import Type
+            </label>
             <select
               value={importType}
               onChange={(e) => setImportType(e.target.value)}
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
             >
               <option value="students">Students</option>
               <option value="teachers">Teachers</option>
@@ -102,13 +118,15 @@ export default function BulkImportExport({ showNotification }) {
             <label htmlFor="csv-upload" className="cursor-pointer">
               <Upload className="w-8 h-8 text-slate-400 mx-auto mb-2" />
               <p className="text-sm text-slate-600">
-                {importFile ? importFile.name : 'Click to select CSV file or drag and drop'}
+                {importFile
+                  ? importFile.name
+                  : 'Click to select CSV file or drag and drop'}
               </p>
             </label>
           </div>
 
-          <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
-            <p className="text-sm text-blue-800">
+          <div className="bg-violet-50 p-3 rounded-lg border border-violet-200">
+            <p className="text-sm text-violet-800">
               <strong>CSV Format:</strong>{' '}
               {importType === 'courses'
                 ? 'name, code, grade are required. Optional: description, teacher, teacherEmail, credits, semester'
@@ -121,7 +139,7 @@ export default function BulkImportExport({ showNotification }) {
           <button
             onClick={handleImport}
             disabled={!importFile || loading}
-            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors font-medium"
+            className="w-full px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 disabled:opacity-50 transition-colors font-medium"
           >
             {loading ? 'Importing...' : 'Import Data'}
           </button>
@@ -140,8 +158,8 @@ export default function BulkImportExport({ showNotification }) {
             { label: 'Students', value: 'students' },
             { label: 'Teachers', value: 'teachers' },
             { label: 'Payments', value: 'payments' },
-            { label: 'Courses', value: 'courses' }
-          ].map(item => (
+            { label: 'Courses', value: 'courses' },
+          ].map((item) => (
             <button
               key={item.value}
               onClick={() => handleExport(item.value)}

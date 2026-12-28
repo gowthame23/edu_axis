@@ -8,13 +8,13 @@ export default function FeedbackForm({ studentId, showNotification, onClose }) {
   const [selectedItem, setSelectedItem] = useState('');
   const [courses, setCourses] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
-  
+
   const [rating, setRating] = useState({
     overall: 0,
     contentQuality: 0,
     teacherPerformance: 0,
     materialRelevance: 0,
-    difficulty: 0
+    difficulty: 0,
   });
   const [comments, setComments] = useState('');
   const [strengths, setStrengths] = useState('');
@@ -23,22 +23,18 @@ export default function FeedbackForm({ studentId, showNotification, onClose }) {
   const [isAnonymous, setIsAnonymous] = useState(false); // Changed from true to false
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (studentId) {
-      loadCoursesAndModules();
-    }
-  }, [studentId]);
-
   const loadCoursesAndModules = async () => {
     try {
       setLoadingData(true);
       const coursesRes = await studentAPI.getEnrollments(studentId);
       // Map enrollments to extract course information
-      const enrolledCourses = (coursesRes.data.data || []).map(enrollment => ({
-        _id: enrollment.courseId._id,
-        name: enrollment.courseId.name,
-        code: enrollment.courseId.code
-      }));
+      const enrolledCourses = (coursesRes.data.data || []).map(
+        (enrollment) => ({
+          _id: enrollment.courseId._id,
+          name: enrollment.courseId.name,
+          code: enrollment.courseId.code,
+        }),
+      );
       setCourses(enrolledCourses);
       setLoadingData(false);
     } catch (err) {
@@ -48,10 +44,16 @@ export default function FeedbackForm({ studentId, showNotification, onClose }) {
     }
   };
 
+  useEffect(() => {
+    if (studentId) {
+      loadCoursesAndModules();
+    }
+  }, [studentId]);
+
   const handleRatingChange = (category, value) => {
-    setRating(prev => ({
+    setRating((prev) => ({
       ...prev,
-      [category]: value
+      [category]: value,
     }));
   };
 
@@ -76,15 +78,31 @@ export default function FeedbackForm({ studentId, showNotification, onClose }) {
         type: 'course',
         rating,
         comments,
-        strengths: strengths ? strengths.split(',').map(s => s.trim()).filter(Boolean) : [],
-        areasForImprovement: improvements ? improvements.split(',').map(i => i.trim()).filter(Boolean) : [],
+        strengths: strengths
+          ? strengths
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [],
+        areasForImprovement: improvements
+          ? improvements
+              .split(',')
+              .map((i) => i.trim())
+              .filter(Boolean)
+          : [],
         suggestions,
-        isAnonymous
+        isAnonymous,
       });
 
       showNotification('Feedback submitted successfully!', 'success');
       // Reset form
-      setRating({ overall: 0, contentQuality: 0, teacherPerformance: 0, materialRelevance: 0, difficulty: 0 });
+      setRating({
+        overall: 0,
+        contentQuality: 0,
+        teacherPerformance: 0,
+        materialRelevance: 0,
+        difficulty: 0,
+      });
       setComments('');
       setStrengths('');
       setImprovements('');
@@ -100,7 +118,10 @@ export default function FeedbackForm({ studentId, showNotification, onClose }) {
       }, 500);
     } catch (err) {
       console.error('Error submitting feedback:', err);
-      showNotification(err.response?.data?.message || 'Failed to submit feedback', 'error');
+      showNotification(
+        err.response?.data?.message || 'Failed to submit feedback',
+        'error',
+      );
     } finally {
       setLoading(false);
     }
@@ -111,17 +132,23 @@ export default function FeedbackForm({ studentId, showNotification, onClose }) {
       <div className="flex items-center space-x-2">
         <span className="text-sm text-slate-600 w-32">{category}:</span>
         <div className="flex space-x-1">
-          {[1, 2, 3, 4, 5].map(star => (
+          {[1, 2, 3, 4, 5].map((star) => (
             <button
               key={star}
               type="button"
-              onClick={() => handleRatingChange(category.toLowerCase().replace(/\s+/g, ''), star)}
+              onClick={() =>
+                handleRatingChange(
+                  category.toLowerCase().replace(/\s+/g, ''),
+                  star,
+                )
+              }
               className="focus:outline-none transition-transform hover:scale-110"
             >
               <Star
                 size={24}
                 className={`${
-                  star <= (rating[category.toLowerCase().replace(/\s+/g, '')] || 0)
+                  star <=
+                  (rating[category.toLowerCase().replace(/\s+/g, '')] || 0)
                     ? 'fill-yellow-400 text-yellow-400'
                     : 'text-slate-300'
                 }`}
@@ -154,8 +181,12 @@ export default function FeedbackForm({ studentId, showNotification, onClose }) {
 
         <div className="p-8">
           <div className="mb-6">
-            <h2 className="text-2xl font-bold text-slate-900">Share Your Feedback</h2>
-            <p className="text-slate-600 mt-2">Help us improve by sharing your experience</p>
+            <h2 className="text-2xl font-bold text-slate-900">
+              Share Your Feedback
+            </h2>
+            <p className="text-slate-600 mt-2">
+              Help us improve by sharing your experience
+            </p>
           </div>
 
           {loadingData ? (
@@ -174,138 +205,142 @@ export default function FeedbackForm({ studentId, showNotification, onClose }) {
                   required
                 >
                   <option value="">-- Choose a course --</option>
-                  {courses.map(course => (
+                  {courses.map((course) => (
                     <option key={course._id} value={course._id}>
-                      {course.code ? `${course.code} - ${course.name}` : course.name}
+                      {course.code
+                        ? `${course.code} - ${course.name}`
+                        : course.name}
                     </option>
                   ))}
                 </select>
               </div>
 
               {/* Overall Rating */}
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-3">
-                Overall Rating *
-              </label>
-              <div className="flex space-x-2">
-                {[1, 2, 3, 4, 5].map(star => (
-                  <button
-                    key={star}
-                    type="button"
-                    onClick={() => handleRatingChange('overall', star)}
-                    className="focus:outline-none transition-transform hover:scale-110"
-                  >
-                    <Star
-                      size={32}
-                      className={`${
-                        star <= rating.overall
-                          ? 'fill-yellow-400 text-yellow-400'
-                          : 'text-slate-300'
-                      }`}
-                    />
-                  </button>
-                ))}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-3">
+                  Overall Rating *
+                </label>
+                <div className="flex space-x-2">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => handleRatingChange('overall', star)}
+                      className="focus:outline-none transition-transform hover:scale-110"
+                    >
+                      <Star
+                        size={32}
+                        className={`${
+                          star <= rating.overall
+                            ? 'fill-yellow-400 text-yellow-400'
+                            : 'text-slate-300'
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-500 mt-2">
+                  {rating.overall > 0 && `Rating: ${rating.overall}/5`}
+                </p>
               </div>
-              <p className="text-xs text-slate-500 mt-2">
-                {rating.overall > 0 && `Rating: ${rating.overall}/5`}
-              </p>
-            </div>
 
-            {/* Detailed Ratings */}
-            <div className="bg-slate-50 p-4 rounded-lg space-y-4">
-              {renderStars('ContentQuality')}
-              {renderStars('TeacherPerformance')}
-              {renderStars('MaterialRelevance')}
-              {renderStars('Difficulty')}
-            </div>
+              {/* Detailed Ratings */}
+              <div className="bg-slate-50 p-4 rounded-lg space-y-4">
+                {renderStars('ContentQuality')}
+                {renderStars('TeacherPerformance')}
+                {renderStars('MaterialRelevance')}
+                {renderStars('Difficulty')}
+              </div>
 
-            {/* Comments */}
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Comments
+              {/* Comments */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Comments
+                </label>
+                <textarea
+                  value={comments}
+                  onChange={(e) => setComments(e.target.value)}
+                  placeholder="Share your detailed thoughts..."
+                  rows="3"
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                />
+              </div>
+
+              {/* Strengths */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  What went well? (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={strengths}
+                  onChange={(e) => setStrengths(e.target.value)}
+                  placeholder="e.g., Clear explanations, Good resources, Interactive"
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                />
+              </div>
+
+              {/* Areas for Improvement */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Areas for improvement (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={improvements}
+                  onChange={(e) => setImprovements(e.target.value)}
+                  placeholder="e.g., More examples, Better organization, More practice"
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                />
+              </div>
+
+              {/* Suggestions */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Suggestions for future improvements
+                </label>
+                <textarea
+                  value={suggestions}
+                  onChange={(e) => setSuggestions(e.target.value)}
+                  placeholder="Your ideas to make this better..."
+                  rows="2"
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                />
+              </div>
+
+              {/* Anonymous */}
+              <label className="flex items-center space-x-2 p-3 bg-slate-50 rounded-lg cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isAnonymous}
+                  onChange={(e) => setIsAnonymous(e.target.checked)}
+                  className="w-4 h-4 text-purple-600 rounded"
+                />
+                <span className="text-sm text-slate-700">
+                  Keep my feedback anonymous
+                </span>
               </label>
-              <textarea
-                value={comments}
-                onChange={(e) => setComments(e.target.value)}
-                placeholder="Share your detailed thoughts..."
-                rows="3"
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-              />
-            </div>
 
-            {/* Strengths */}
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                What went well? (comma-separated)
-              </label>
-              <input
-                type="text"
-                value={strengths}
-                onChange={(e) => setStrengths(e.target.value)}
-                placeholder="e.g., Clear explanations, Good resources, Interactive"
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-              />
-            </div>
-
-            {/* Areas for Improvement */}
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Areas for improvement (comma-separated)
-              </label>
-              <input
-                type="text"
-                value={improvements}
-                onChange={(e) => setImprovements(e.target.value)}
-                placeholder="e.g., More examples, Better organization, More practice"
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-              />
-            </div>
-
-            {/* Suggestions */}
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Suggestions for future improvements
-              </label>
-              <textarea
-                value={suggestions}
-                onChange={(e) => setSuggestions(e.target.value)}
-                placeholder="Your ideas to make this better..."
-                rows="2"
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-              />
-            </div>
-
-            {/* Anonymous */}
-            <label className="flex items-center space-x-2 p-3 bg-slate-50 rounded-lg cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isAnonymous}
-                onChange={(e) => setIsAnonymous(e.target.checked)}
-                className="w-4 h-4 text-purple-600 rounded"
-              />
-              <span className="text-sm text-slate-700">Keep my feedback anonymous</span>
-            </label>
-
-            {/* Submit */}
-            <div className="flex gap-3 pt-4">
-              <button
-                type="button"
-                onClick={handleClose}
-                disabled={loading}
-                className="flex-1 px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors font-medium disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={loading || !selectedItem || rating.overall === 0}
-                className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium flex items-center justify-center space-x-2"
-              >
-                <Send className="w-4 h-4" />
-                <span>{loading ? 'Submitting...' : 'Submit Feedback'}</span>
-              </button>
-            </div>
-          </form>
+              {/* Submit */}
+              <div className="flex gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  disabled={loading}
+                  className="flex-1 px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors font-medium disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading || !selectedItem || rating.overall === 0}
+                  className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium flex items-center justify-center space-x-2"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>{loading ? 'Submitting...' : 'Submit Feedback'}</span>
+                </button>
+              </div>
+            </form>
           )}
         </div>
       </div>

@@ -22,5 +22,5 @@ createRoot(document.getElementById('root')).render(
         </Router>
       </PersistGate>
     </Provider>
-  </StrictMode>
+  </StrictMode>,
 );

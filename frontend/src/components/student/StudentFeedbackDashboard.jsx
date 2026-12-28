@@ -3,7 +3,10 @@ import { MessageSquare, Star, Clock, CheckCircle, Plus } from 'lucide-react';
 import { studentAPI } from '../../services/api';
 import FeedbackForm from './FeedbackForm';
 
-export default function StudentFeedbackDashboard({ studentId, showNotification }) {
+export default function StudentFeedbackDashboard({
+  studentId,
+  showNotification,
+}) {
   const [showForm, setShowForm] = useState(false);
   const [feedbackHistory, setFeedbackHistory] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,12 +16,8 @@ export default function StudentFeedbackDashboard({ studentId, showNotification }
   const [stats, setStats] = useState({
     total: 0,
     thisMonth: 0,
-    avgRating: 0
+    avgRating: 0,
   });
-
-  useEffect(() => {
-    fetchFeedbackHistory();
-  }, []);
 
   const fetchFeedbackHistory = async () => {
     try {
@@ -27,23 +26,27 @@ export default function StudentFeedbackDashboard({ studentId, showNotification }
       if (response.data.success) {
         const feedbacks = response.data.data || [];
         setFeedbackHistory(feedbacks);
-        
+
         // Calculate stats
-        const thisMonth = feedbacks.filter(f => {
+        const thisMonth = feedbacks.filter((f) => {
           const createdDate = new Date(f.createdAt);
           const now = new Date();
-          return createdDate.getMonth() === now.getMonth() && 
-                 createdDate.getFullYear() === now.getFullYear();
+          return (
+            createdDate.getMonth() === now.getMonth() &&
+            createdDate.getFullYear() === now.getFullYear()
+          );
         }).length;
-        
-        const avgRating = feedbacks.length > 0
-          ? feedbacks.reduce((sum, f) => sum + f.rating.overall, 0) / feedbacks.length
-          : 0;
-        
+
+        const avgRating =
+          feedbacks.length > 0
+            ? feedbacks.reduce((sum, f) => sum + f.rating.overall, 0) /
+              feedbacks.length
+            : 0;
+
         setStats({
           total: feedbacks.length,
           thisMonth,
-          avgRating: avgRating.toFixed(1)
+          avgRating: avgRating.toFixed(1),
         });
       }
     } catch (err) {
@@ -55,6 +58,10 @@ export default function StudentFeedbackDashboard({ studentId, showNotification }
     }
   };
 
+  useEffect(() => {
+    fetchFeedbackHistory();
+  }, []);
+
   const handleFormClose = () => {
     setShowForm(false);
     // Small delay to ensure form state is updated
@@ -65,31 +72,38 @@ export default function StudentFeedbackDashboard({ studentId, showNotification }
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'short', 
-      day: 'numeric' 
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
     });
   };
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'submitted': return 'bg-blue-100 text-blue-700';
-      case 'reviewed': return 'bg-green-100 text-green-700';
-      case 'acted-upon': return 'bg-purple-100 text-purple-700';
-      default: return 'bg-slate-100 text-slate-700';
+      case 'submitted':
+        return 'bg-violet-100 text-violet-700';
+      case 'reviewed':
+        return 'bg-green-100 text-green-700';
+      case 'acted-upon':
+        return 'bg-purple-100 text-purple-700';
+      default:
+        return 'bg-slate-100 text-slate-700';
     }
   };
 
   const getFilteredFeedbacks = () => {
     if (filter === 'all') return feedbackHistory;
-    return feedbackHistory.filter(f => f.status === filter);
+    return feedbackHistory.filter((f) => f.status === filter);
   };
 
   const filteredFeedbacks = getFilteredFeedbacks();
   const totalPages = Math.ceil(filteredFeedbacks.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedFeedbacks = filteredFeedbacks.slice(startIndex, startIndex + itemsPerPage);
+  const paginatedFeedbacks = filteredFeedbacks.slice(
+    startIndex,
+    startIndex + itemsPerPage,
+  );
 
   const handleFilterChange = (newFilter) => {
     setFilter(newFilter);
@@ -101,8 +115,12 @@ export default function StudentFeedbackDashboard({ studentId, showNotification }
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Feedback Dashboard</h1>
-          <p className="text-slate-600 mt-2">Share your experience and help us improve</p>
+          <h1 className="text-3xl font-bold text-slate-900">
+            Feedback Dashboard
+          </h1>
+          <p className="text-slate-600 mt-2">
+            Share your experience and help us improve
+          </p>
         </div>
         <button
           onClick={() => setShowForm(true)}
@@ -115,13 +133,15 @@ export default function StudentFeedbackDashboard({ studentId, showNotification }
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-linear-to-br from-blue-500 to-blue-600 rounded-xl shadow-md p-6 text-white">
+        <div className="bg-linear-to-br from-violet-500 to-violet-600 rounded-xl shadow-md p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-100 text-sm font-medium">Total Feedback</p>
+              <p className="text-violet-100 text-sm font-medium">
+                Total Feedback
+              </p>
               <p className="text-3xl font-bold mt-2">{stats.total}</p>
             </div>
-            <MessageSquare className="w-12 h-12 text-blue-200" />
+            <MessageSquare className="w-12 h-12 text-violet-200" />
           </div>
         </div>
 
@@ -139,7 +159,9 @@ export default function StudentFeedbackDashboard({ studentId, showNotification }
           <div className="flex items-center justify-between">
             <div>
               <p className="text-yellow-100 text-sm font-medium">Avg Rating</p>
-              <p className="text-3xl font-bold mt-2">{stats.avgRating || '—'}</p>
+              <p className="text-3xl font-bold mt-2">
+                {stats.avgRating || '—'}
+              </p>
             </div>
             <Star className="w-12 h-12 text-yellow-200 fill-yellow-200" />
           </div>
@@ -149,10 +171,13 @@ export default function StudentFeedbackDashboard({ studentId, showNotification }
       {/* Feedback History */}
       <div className="bg-white rounded-xl shadow-md p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-slate-900">Your Feedback History</h2>
+          <h2 className="text-xl font-bold text-slate-900">
+            Your Feedback History
+          </h2>
           {feedbackHistory.length > 0 && (
             <p className="text-sm text-slate-600">
-              {filteredFeedbacks.length} feedback{filteredFeedbacks.length !== 1 ? 's' : ''}
+              {filteredFeedbacks.length} feedback
+              {filteredFeedbacks.length !== 1 ? 's' : ''}
             </p>
           )}
         </div>
@@ -160,7 +185,7 @@ export default function StudentFeedbackDashboard({ studentId, showNotification }
         {/* Filter Tabs */}
         {feedbackHistory.length > 0 && (
           <div className="flex gap-2 mb-6 flex-wrap">
-            {['all', 'submitted', 'reviewed', 'acted-upon'].map(status => (
+            {['all', 'submitted', 'reviewed', 'acted-upon'].map((status) => (
               <button
                 key={status}
                 onClick={() => handleFilterChange(status)}
@@ -170,15 +195,23 @@ export default function StudentFeedbackDashboard({ studentId, showNotification }
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                {status === 'all' ? 'All' : status === 'acted-upon' ? 'Acted Upon' : status.charAt(0).toUpperCase() + status.slice(1)}
+                {status === 'all'
+                  ? 'All'
+                  : status === 'acted-upon'
+                    ? 'Acted Upon'
+                    : status.charAt(0).toUpperCase() + status.slice(1)}
                 <span className="ml-2 text-xs opacity-75">
-                  ({status === 'all' ? feedbackHistory.length : feedbackHistory.filter(f => f.status === status).length})
+                  (
+                  {status === 'all'
+                    ? feedbackHistory.length
+                    : feedbackHistory.filter((f) => f.status === status).length}
+                  )
                 </span>
               </button>
             ))}
           </div>
         )}
-        
+
         {loading ? (
           <div className="text-center py-12">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
@@ -188,10 +221,14 @@ export default function StudentFeedbackDashboard({ studentId, showNotification }
           <div className="text-center py-12">
             <MessageSquare className="w-16 h-16 text-slate-300 mx-auto mb-4" />
             <p className="text-slate-600 text-lg mb-2">
-              {feedbackHistory.length === 0 ? 'No feedback submitted yet' : 'No feedback in this category'}
+              {feedbackHistory.length === 0
+                ? 'No feedback submitted yet'
+                : 'No feedback in this category'}
             </p>
             <p className="text-slate-500 text-sm">
-              {feedbackHistory.length === 0 ? 'Click the button above to submit your first feedback' : 'Try selecting a different filter'}
+              {feedbackHistory.length === 0
+                ? 'Click the button above to submit your first feedback'
+                : 'Try selecting a different filter'}
             </p>
           </div>
         ) : (
@@ -205,10 +242,12 @@ export default function StudentFeedbackDashboard({ studentId, showNotification }
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
                       <div className="flex items-center space-x-3 mb-2">
-                      <h3 className="font-semibold text-slate-900">
+                        <h3 className="font-semibold text-slate-900">
                           {feedback.courseId?.name || 'Course Feedback'}
                         </h3>
-                        <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(feedback.status)}`}>
+                        <span
+                          className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(feedback.status)}`}
+                        >
                           {feedback.status}
                         </span>
                       </div>
@@ -224,15 +263,21 @@ export default function StudentFeedbackDashboard({ studentId, showNotification }
                       </div>
                     </div>
                   </div>
-                  
+
                   {feedback.comments && (
-                    <p className="text-sm text-slate-700 mb-3 line-clamp-2">{feedback.comments}</p>
+                    <p className="text-sm text-slate-700 mb-3 line-clamp-2">
+                      {feedback.comments}
+                    </p>
                   )}
-                  
+
                   {feedback.adminResponse && (
-                    <div className="bg-blue-50 border-l-4 border-blue-400 p-3 mt-3">
-                      <p className="text-xs font-medium text-blue-900 mb-1">Administrator Response:</p>
-                      <p className="text-sm text-blue-800">{feedback.adminResponse}</p>
+                    <div className="bg-violet-50 border-l-4 border-violet-400 p-3 mt-3">
+                      <p className="text-xs font-medium text-violet-900 mb-1">
+                        Administrator Response:
+                      </p>
+                      <p className="text-sm text-violet-800">
+                        {feedback.adminResponse}
+                      </p>
                     </div>
                   )}
                 </div>
@@ -249,25 +294,29 @@ export default function StudentFeedbackDashboard({ studentId, showNotification }
                 >
                   ← Previous
                 </button>
-                
+
                 <div className="flex gap-1">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                    <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
-                        currentPage === page
-                          ? 'bg-purple-600 text-white'
-                          : 'border border-slate-300 hover:bg-slate-50'
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  ))}
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                    (page) => (
+                      <button
+                        key={page}
+                        onClick={() => setCurrentPage(page)}
+                        className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
+                          currentPage === page
+                            ? 'bg-purple-600 text-white'
+                            : 'border border-slate-300 hover:bg-slate-50'
+                        }`}
+                      >
+                        {page}
+                      </button>
+                    ),
+                  )}
                 </div>
-                
+
                 <button
-                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                  onClick={() =>
+                    setCurrentPage(Math.min(totalPages, currentPage + 1))
+                  }
                   disabled={currentPage === totalPages}
                   className="px-3 py-1 border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
                 >

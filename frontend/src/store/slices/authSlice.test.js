@@ -4,19 +4,24 @@ vi.mock('../../services/api', () => ({
   authAPI: {
     login: vi.fn(),
     register: vi.fn(),
-    logout: vi.fn()
-  }
+    logout: vi.fn(),
+  },
 }));
 
-import reducer, { clearAuth, clearError, loginUser, selectAuth, setUser } from './authSlice';
+import reducer, {
+  clearAuth,
+  loginUser,
+  selectAuth,
+  setUser,
+} from './authSlice';
 
 describe('authSlice', () => {
   beforeEach(() => {
-    global.localStorage = {
+    globalThis.localStorage = {
       setItem: vi.fn(),
       removeItem: vi.fn(),
       getItem: vi.fn(),
-      clear: vi.fn()
+      clear: vi.fn(),
     };
   });
 
@@ -32,7 +37,7 @@ describe('authSlice', () => {
       user: { _id: '1' },
       isAuthenticated: true,
       loading: false,
-      error: 'boom'
+      error: 'boom',
     };
 
     const state = reducer(currentState, clearAuth());
@@ -45,7 +50,7 @@ describe('authSlice', () => {
   it('stores the logged-in user when login succeeds', () => {
     const action = {
       type: loginUser.fulfilled.type,
-      payload: { user: { _id: '7', name: 'Admin User' } }
+      payload: { user: { _id: '7', name: 'Admin User' } },
     };
 
     const state = reducer(undefined, action);
@@ -53,13 +58,16 @@ describe('authSlice', () => {
     expect(state.loading).toBe(false);
     expect(state.user).toEqual({ _id: '7', name: 'Admin User' });
     expect(state.isAuthenticated).toBe(true);
-    expect(global.localStorage.setItem).toHaveBeenCalledWith('user', JSON.stringify({ _id: '7', name: 'Admin User' }));
+    expect(globalThis.localStorage.setItem).toHaveBeenCalledWith(
+      'user',
+      JSON.stringify({ _id: '7', name: 'Admin User' }),
+    );
   });
 
   it('captures login errors and marks the user unauthenticated', () => {
     const state = reducer(undefined, {
       type: loginUser.rejected.type,
-      payload: 'Login failed'
+      payload: 'Login failed',
     });
 
     expect(state.loading).toBe(false);

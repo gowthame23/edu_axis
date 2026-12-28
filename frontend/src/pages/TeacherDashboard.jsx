@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { teacherAPI } from '../services/api';
 import DashboardHeader from '../components/DashboardHeader';
@@ -12,7 +12,7 @@ import { getSocketBaseUrl } from '../config/runtime';
 // Check
 import { useNotification } from '../hooks/useNotification';
 
-// Teacher Components  
+// Teacher Components
 import TeacherHome from '../components/teacher/TeacherHome';
 import TeacherCourses from '../components/teacher/TeacherCourses';
 import TeacherAttendance from '../components/teacher/TeacherAttendance';
@@ -34,25 +34,29 @@ export default function TeacherDashboard() {
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [teacherStats, setTeacherStats] = useState({ totalCourses: 0, totalStudents: 0, pendingGrading: 0, classesToday: 0 });
+  // Menu starts closed on phones so it does not cover the page.
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => typeof window === 'undefined' || window.innerWidth >= 768,
+  );
+  const [teacherStats, setTeacherStats] = useState({
+    totalCourses: 0,
+    totalStudents: 0,
+    pendingGrading: 0,
+    classesToday: 0,
+  });
   const [teacherCourses, setTeacherCourses] = useState([]);
   const [coursesLoading, setCoursesLoading] = useState(false);
   const [statsLoading, setStatsLoading] = useState(false);
   const socketRef = useRef(null);
   const joinedRef = useRef(null);
-  
+
   // Custom hooks
-  const { notification, showNotification, hideNotification } = useNotification();
-  
+  const { notification, showNotification, hideNotification } =
+    useNotification();
+
   // Course Management Modal
   const [showCourseManageModal, setShowCourseManageModal] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState(null);
-  
-  // Students List
-  const [students, setStudents] = useState([]);
-  const [studentsLoading, setStudentsLoading] = useState(false);
-  const [courseForStudentView, setCourseForStudentView] = useState(null);
 
   // Attendance state
   const [attendanceCourseId, setAttendanceCourseId] = useState('');
@@ -62,28 +66,35 @@ export default function TeacherDashboard() {
   const [attendanceMap, setAttendanceMap] = useState({}); // { [studentId]: { status, date, remarks } }
 
   // Mark attendance helper
-  const markAttendanceStatus = useCallback(async (studentId, status) => {
-    if (!attendanceCourseId) return;
-    try {
-      setAttendanceMarking(prev => ({ ...prev, [studentId]: true }));
-      await teacherAPI.markAttendance({ studentId, courseId: attendanceCourseId, status });
-      // Optimistically update local map
-      setAttendanceMap(prev => ({
-        ...prev,
-        [String(studentId)]: {
-          ...(prev[String(studentId)] || {}),
+  const markAttendanceStatus = useCallback(
+    async (studentId, status) => {
+      if (!attendanceCourseId) return;
+      try {
+        setAttendanceMarking((prev) => ({ ...prev, [studentId]: true }));
+        await teacherAPI.markAttendance({
+          studentId,
+          courseId: attendanceCourseId,
           status,
-          date: new Date().toISOString()
-        }
-      }));
-      showNotification('Attendance marked successfully', 'success');
-    } catch (e) {
-      console.error('Failed to mark attendance', e);
-      showNotification('Failed to mark attendance', 'error');
-    } finally {
-      setAttendanceMarking(prev => ({ ...prev, [studentId]: false }));
-    }
-  }, [attendanceCourseId, showNotification]);
+        });
+        // Optimistically update local map
+        setAttendanceMap((prev) => ({
+          ...prev,
+          [String(studentId)]: {
+            ...(prev[String(studentId)] || {}),
+            status,
+            date: new Date().toISOString(),
+          },
+        }));
+        showNotification('Attendance marked successfully', 'success');
+      } catch (e) {
+        console.error('Failed to mark attendance', e);
+        showNotification('Failed to mark attendance', 'error');
+      } finally {
+        setAttendanceMarking((prev) => ({ ...prev, [studentId]: false }));
+      }
+    },
+    [attendanceCourseId, showNotification],
+  );
 
   // Socket.io setup
   useEffect(() => {
@@ -91,20 +102,18 @@ export default function TeacherDashboard() {
 
     const socket = io(getSocketBaseUrl(), {
       withCredentials: true,
-      transports: ['websocket', 'polling']
+      transports: ['websocket', 'polling'],
     });
 
     socket.on('connect', () => {
-      console.log('Teacher socket connected');
       socket.emit('join', { userId: user.id });
     });
 
     socket.on('message:received', (payload) => {
-      console.log('New message received', payload);
       // Show notification
       if (Notification.permission === 'granted') {
         new Notification('New Message', {
-          body: `${payload.sender.name}: ${payload.text.substring(0, 50)}...`
+          body: `${payload.sender.name}: ${payload.text.substring(0, 50)}...`,
         });
       }
     });
@@ -112,52 +121,30 @@ export default function TeacherDashboard() {
     socket.on('attendanceUpdated', (payload) => {
       // payload: { studentId, courseId, record }
       if (!payload) return;
-      if (attendanceCourseId && String(payload.courseId) !== String(attendanceCourseId)) return;
+      if (
+        attendanceCourseId &&
+        String(payload.courseId) !== String(attendanceCourseId)
+      )
+        return;
       const sid = String(payload.studentId);
       const rec = payload.record || {};
-      setAttendanceMap(prev => ({
+      setAttendanceMap((prev) => ({
         ...prev,
         [sid]: {
           status: rec.status,
           date: rec.date || rec.updatedAt || new Date().toISOString(),
-          remarks: rec.remarks || ''
-        }
+          remarks: rec.remarks || '',
+        },
       }));
     });
 
     socketRef.current = socket;
-    // Initialize once
-    if (!socketRef.current) {
-      const socket = io(getSocketBaseUrl(), {
-        withCredentials: true,
-        transports: ['websocket', 'polling']
-      });
 
-      socket.on('connect', () => {
-        console.log('Teacher socket connected');
-        const joinId = user?._id || user?.id;
-        if (joinId) {
-          socket.emit('join', { userId: joinId });
-          joinedRef.current = joinId;
-        }
-      });
-
-      socket.on('message:received', (payload) => {
-        console.log('New message received', payload);
-        if (Notification.permission === 'granted') {
-          new Notification('New Message', {
-            body: `${payload.sender.name}: ${payload.text.substring(0, 50)}...`
-          });
-        }
-      });
-
-      socketRef.current = socket;
-
-      return () => {
-        socket.disconnect();
-        joinedRef.current = null;
-      };
-    }
+    return () => {
+      socket.disconnect();
+      socketRef.current = null;
+      joinedRef.current = null;
+    };
   }, []);
 
   // Ensure join when user becomes available after connect
@@ -183,7 +170,14 @@ export default function TeacherDashboard() {
       setStatsLoading(true);
       try {
         const res = await teacherAPI.getDashboard(user?.id);
-        setTeacherStats(res.data.stats || { totalCourses: 0, totalStudents: 0, pendingGrading: 0, classesToday: 0 });
+        setTeacherStats(
+          res.data.stats || {
+            totalCourses: 0,
+            totalStudents: 0,
+            pendingGrading: 0,
+            classesToday: 0,
+          },
+        );
       } catch (err) {
         console.error('Failed to load teacher stats', err);
         showNotification('Failed to load dashboard data', 'error');
@@ -199,7 +193,15 @@ export default function TeacherDashboard() {
   // Load teacher courses when viewing Home, Courses, Attendance, Grading, Announcements, or Schedule
   useEffect(() => {
     if (!user || user.role !== 'teacher') return;
-    const shouldFetch = ['/teacher/home','/teacher/courses','/teacher/attendance','/teacher/grading','/teacher/announcements','/teacher/schedule'].includes(location.pathname) || location.pathname === '/teacher';
+    const shouldFetch =
+      [
+        '/teacher/home',
+        '/teacher/courses',
+        '/teacher/attendance',
+        '/teacher/grading',
+        '/teacher/announcements',
+        '/teacher/schedule',
+      ].includes(location.pathname) || location.pathname === '/teacher';
     if (!shouldFetch) return;
 
     const loadCourses = async () => {
@@ -228,17 +230,22 @@ export default function TeacherDashboard() {
 
   // Load students for selected course in Attendance
   useEffect(() => {
-    if (location.pathname !== '/teacher/attendance' || !attendanceCourseId) return;
+    if (location.pathname !== '/teacher/attendance' || !attendanceCourseId)
+      return;
     const load = async () => {
       setAttendanceLoading(true);
       try {
-        const res = await teacherAPI.getStudents({ courseId: attendanceCourseId });
+        const res = await teacherAPI.getStudents({
+          courseId: attendanceCourseId,
+        });
         setAttendanceStudents(res.data.students || []);
         // After students load, fetch today's attendance
         try {
-          const att = await teacherAPI.getAttendance({ courseId: attendanceCourseId });
+          const att = await teacherAPI.getAttendance({
+            courseId: attendanceCourseId,
+          });
           const map = {};
-          (att.data.records || []).forEach(r => {
+          (att.data.records || []).forEach((r) => {
             const sid = String(r.studentId?._id || r.studentId);
             map[sid] = { status: r.status, date: r.date, remarks: r.remarks };
           });
@@ -258,24 +265,6 @@ export default function TeacherDashboard() {
     load();
   }, [location.pathname, attendanceCourseId]);
 
-  // Fetch students for a course
-  const fetchStudentsForCourse = useCallback(async (course) => {
-    try {
-      setStudentsLoading(true);
-      const response = await teacherAPI.getStudents({ courseId: course._id });
-      if (response.data.success) {
-        setStudents(response.data.students || []);
-        setCourseForStudentView(course);
-      }
-    } catch (error) {
-      console.error('Error fetching students:', error);
-      setStudents([]);
-      showNotification('Failed to load students', 'error');
-    } finally {
-      setStudentsLoading(false);
-    }
-  }, [showNotification]);
-
   // Handle course management
   const handleManageCourse = useCallback((course) => {
     setSelectedCourse(course);
@@ -283,53 +272,68 @@ export default function TeacherDashboard() {
   }, []);
 
   // Handle view student list
-  const handleViewStudentList = useCallback((course) => {
-    setShowCourseManageModal(false);
-    navigate('/teacher/students', { state: { selectedCourse: course } });
-  }, [navigate]);
+  const handleViewStudentList = useCallback(
+    (course) => {
+      setShowCourseManageModal(false);
+      navigate('/teacher/students', { state: { selectedCourse: course } });
+    },
+    [navigate],
+  );
 
   // Render main content
   const renderMainContent = () => {
     switch (location.pathname) {
       case '/teacher':
       case '/teacher/home':
-        return <TeacherHome 
-          user={user}
-          teacherStats={teacherStats}
-          statsLoading={statsLoading}
-        />;
+        return (
+          <TeacherHome
+            user={user}
+            teacherStats={teacherStats}
+            statsLoading={statsLoading}
+          />
+        );
 
       case '/teacher/courses':
-        return <TeacherCourses 
-          teacherCourses={teacherCourses}
-          coursesLoading={coursesLoading}
-          handleManageCourse={handleManageCourse}
-        />;
+        return (
+          <TeacherCourses
+            teacherCourses={teacherCourses}
+            coursesLoading={coursesLoading}
+            handleManageCourse={handleManageCourse}
+          />
+        );
 
       case '/teacher/attendance':
-        return <TeacherAttendance 
-          teacherCourses={teacherCourses}
-          coursesLoading={coursesLoading}
-          attendanceCourseId={attendanceCourseId}
-          setAttendanceCourseId={setAttendanceCourseId}
-          attendanceLoading={attendanceLoading}
-          attendanceStudents={attendanceStudents}
-          attendanceMarking={attendanceMarking}
-          attendanceMap={attendanceMap}
-          markAttendanceStatus={markAttendanceStatus}
-        />;
+        return (
+          <TeacherAttendance
+            teacherCourses={teacherCourses}
+            coursesLoading={coursesLoading}
+            attendanceCourseId={attendanceCourseId}
+            setAttendanceCourseId={setAttendanceCourseId}
+            attendanceLoading={attendanceLoading}
+            attendanceStudents={attendanceStudents}
+            attendanceMarking={attendanceMarking}
+            attendanceMap={attendanceMap}
+            markAttendanceStatus={markAttendanceStatus}
+          />
+        );
 
       case '/teacher/grading':
         return (
           <div>
-            <h1 className="text-3xl font-bold text-slate-900 mb-6">Assignments</h1>
+            <h1 className="text-3xl font-bold text-slate-900 mb-6">
+              Assignments
+            </h1>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Create Assignment Form */}
               <div className="lg:col-span-1 bg-white rounded-xl shadow-md p-6 border border-slate-100">
-                <h2 className="text-xl font-bold text-slate-900 mb-4">Create Assignment</h2>
-                <CreateAssignmentForm 
+                <h2 className="text-xl font-bold text-slate-900 mb-4">
+                  Create Assignment
+                </h2>
+                <CreateAssignmentForm
                   courses={teacherCourses}
-                  onCreated={() => {/* no-op; list component will refresh */}}
+                  onCreated={() => {
+                    /* no-op; list component will refresh */
+                  }}
                 />
               </div>
 
@@ -359,17 +363,23 @@ export default function TeacherDashboard() {
       case '/teacher/announcements':
         return (
           <div>
-            <h1 className="text-3xl font-bold text-slate-900 mb-6">Post Announcement</h1>
+            <h1 className="text-3xl font-bold text-slate-900 mb-6">
+              Post Announcement
+            </h1>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Create Announcement Form */}
               <div className="bg-white rounded-xl shadow-md p-6 border border-slate-100">
-                <h2 className="text-xl font-semibold text-slate-900 mb-4">Create New Announcement</h2>
+                <h2 className="text-xl font-semibold text-slate-900 mb-4">
+                  Create New Announcement
+                </h2>
                 <CreateAnnouncementForm courses={teacherCourses} />
               </div>
 
               {/* Recent Announcements */}
               <div className="bg-white rounded-xl shadow-md p-6 border border-slate-100">
-                <h2 className="text-xl font-semibold text-slate-900 mb-4">My Recent Announcements</h2>
+                <h2 className="text-xl font-semibold text-slate-900 mb-4">
+                  My Recent Announcements
+                </h2>
                 <TeacherAnnouncementsList />
               </div>
             </div>
@@ -380,8 +390,12 @@ export default function TeacherDashboard() {
         return (
           <div>
             <div className="mb-6">
-              <h1 className="text-3xl font-bold text-slate-900 mb-2">Messages</h1>
-              <p className="text-slate-600">View and respond to student messages</p>
+              <h1 className="text-3xl font-bold text-slate-900 mb-2">
+                Messages
+              </h1>
+              <p className="text-slate-600">
+                View and respond to student messages
+              </p>
             </div>
             <TeacherInbox user={user} socket={socketRef.current} />
           </div>
@@ -391,19 +405,26 @@ export default function TeacherDashboard() {
         return (
           <div className="bg-white rounded-xl shadow-md p-12 text-center border border-slate-100">
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              {TEACHER_MODULES.find(m => location.pathname.includes(m.id))?.icon && 
-                React.createElement(TEACHER_MODULES.find(m => location.pathname.includes(m.id)).icon, {
-                  className: "w-8 h-8 text-green-600"
-                })
-              }
+              {TEACHER_MODULES.find((m) => location.pathname.includes(m.id))
+                ?.icon &&
+                React.createElement(
+                  TEACHER_MODULES.find((m) => location.pathname.includes(m.id))
+                    .icon,
+                  {
+                    className: 'w-8 h-8 text-violet-600',
+                  },
+                )}
             </div>
             <h2 className="text-2xl font-bold text-slate-900 mb-2">
-              {TEACHER_MODULES.find(m => location.pathname.includes(m.id))?.title}
+              {
+                TEACHER_MODULES.find((m) => location.pathname.includes(m.id))
+                  ?.title
+              }
             </h2>
             <p className="text-slate-600 mb-6">This feature is coming soon!</p>
-            <button 
+            <button
               onClick={() => navigate('/teacher/home')}
-              className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors font-medium"
+              className="px-6 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-lg transition-colors font-medium"
             >
               Back to Dashboard
             </button>
@@ -412,32 +433,46 @@ export default function TeacherDashboard() {
     }
   };
 
-  return (
-    user && user.role !== 'teacher' ? (
-      <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-slate-100">
-        <DashboardHeader user={user} onToggleSidebar={() => {}} sidebarOpen={false} />
-        <main className="max-w-3xl mx-auto p-8">
-          <div className="bg-white rounded-xl shadow-md p-8 border border-slate-100 text-center">
-            <h1 className="text-2xl font-bold text-slate-900 mb-2">Teachers Area</h1>
-            <p className="text-slate-600 mb-6">This section is only available for teacher accounts.</p>
-            <a href="/" className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors font-medium">Go to Home</a>
-          </div>
-        </main>
-        <DashboardFooter />
-      </div>
-    ) : (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-slate-100">
+  return user && user.role !== 'teacher' ? (
+    <div className="min-h-screen bg-linear-to-br from-slate-50 via-violet-50 to-slate-100">
+      <DashboardHeader
+        user={user}
+        onToggleSidebar={() => {}}
+        sidebarOpen={false}
+      />
+      <main className="max-w-3xl mx-auto p-8">
+        <div className="bg-white rounded-xl shadow-md p-8 border border-slate-100 text-center">
+          <h1 className="text-2xl font-bold text-slate-900 mb-2">
+            Teachers Area
+          </h1>
+          <p className="text-slate-600 mb-6">
+            This section is only available for teacher accounts.
+          </p>
+          <a
+            href="/"
+            className="px-6 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-lg transition-colors font-medium"
+          >
+            Go to Home
+          </a>
+        </div>
+      </main>
+      <DashboardFooter />
+    </div>
+  ) : (
+    <div className="min-h-screen bg-linear-to-br from-slate-50 via-violet-50 to-slate-100">
       {/* Header */}
       <DashboardHeader title="Teacher Portal" userRole="teacher" />
 
       {/* Notification Toast */}
       {notification && (
         <div className="fixed top-20 right-4 z-50 animate-slide-in">
-          <div className={`rounded-lg shadow-lg p-4 max-w-md ${
-            notification.type === 'success' 
-              ? 'bg-green-500 text-white' 
-              : 'bg-red-500 text-white'
-          }`}>
+          <div
+            className={`rounded-lg shadow-lg p-4 max-w-md ${
+              notification.type === 'success'
+                ? 'bg-green-500 text-white'
+                : 'bg-red-500 text-white'
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="font-medium">{notification.message}</span>
               <button
@@ -454,15 +489,18 @@ export default function TeacherDashboard() {
       <div className="flex relative">
         {/* Sidebar */}
         {/* Desktop sidebar */}
-        <aside className={`${sidebarOpen ? 'w-64' : 'w-0'} transition-all duration-300 bg-white border-r border-slate-200 min-h-screen overflow-hidden hidden md:block`}>
+        <aside
+          className={`${sidebarOpen ? 'w-64' : 'w-0'} transition-all duration-300 bg-white border-r border-slate-200 min-h-screen overflow-hidden hidden md:block`}
+        >
           <nav className="p-4 space-y-1">
             {TEACHER_MODULES.map((module) => (
               <button
                 key={module.id}
                 onClick={() => navigate(`/teacher/${module.id}`)}
                 className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${
-                  location.pathname === `/teacher/${module.id}` || (module.id === 'home' && location.pathname === '/teacher')
-                    ? 'bg-green-600 text-white shadow-md'
+                  location.pathname === `/teacher/${module.id}` ||
+                  (module.id === 'home' && location.pathname === '/teacher')
+                    ? 'bg-violet-600 text-white shadow-md'
                     : 'text-slate-700 hover:bg-slate-100'
                 }`}
               >
@@ -487,6 +525,7 @@ export default function TeacherDashboard() {
                 <p className="text-sm font-medium text-slate-700">Menu</p>
                 <button
                   onClick={() => setSidebarOpen(false)}
+                  aria-label="Close menu"
                   className="p-2 hover:bg-slate-100 rounded-lg"
                 >
                   <X className="w-5 h-5 text-slate-600" />
@@ -496,10 +535,14 @@ export default function TeacherDashboard() {
                 {TEACHER_MODULES.map((module) => (
                   <button
                     key={module.id}
-                    onClick={() => { navigate(`/teacher/${module.id}`); setSidebarOpen(false); }}
+                    onClick={() => {
+                      navigate(`/teacher/${module.id}`);
+                      setSidebarOpen(false);
+                    }}
                     className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${
-                      location.pathname === `/teacher/${module.id}` || (module.id === 'home' && location.pathname === '/teacher')
-                        ? 'bg-green-600 text-white shadow-md'
+                      location.pathname === `/teacher/${module.id}` ||
+                      (module.id === 'home' && location.pathname === '/teacher')
+                        ? 'bg-violet-600 text-white shadow-md'
                         : 'text-slate-700 hover:bg-slate-100'
                     }`}
                   >
@@ -515,30 +558,43 @@ export default function TeacherDashboard() {
         )}
 
         {/* Main Content Area */}
-        <main className="flex-1">
+        <main className="flex-1 min-w-0">
           {/* Toggle Sidebar Button */}
           <div className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
+              aria-label="Toggle menu"
               className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
             >
               {sidebarOpen ? (
                 <X className="w-5 h-5 text-slate-600" />
               ) : (
-                <svg className="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                <svg
+                  className="w-5 h-5 text-slate-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 6h16M4 12h16M4 18h16"
+                  />
                 </svg>
               )}
             </button>
             <p className="text-sm text-slate-600">
-              {TEACHER_MODULES.find(m => location.pathname === `/teacher/${m.id}` || (m.id === 'home' && location.pathname === '/teacher'))?.title || 'Dashboard'}
+              {TEACHER_MODULES.find(
+                (m) =>
+                  location.pathname === `/teacher/${m.id}` ||
+                  (m.id === 'home' && location.pathname === '/teacher'),
+              )?.title || 'Dashboard'}
             </p>
           </div>
 
           {/* Content */}
-          <div className="p-6">
-            {renderMainContent()}
-          </div>
+          <div className="p-6">{renderMainContent()}</div>
         </main>
       </div>
 
@@ -546,14 +602,12 @@ export default function TeacherDashboard() {
       <DashboardFooter />
 
       {/* Course Management Modal */}
-      <TeacherCourseManageModal 
+      <TeacherCourseManageModal
         show={showCourseManageModal}
         selectedCourse={selectedCourse}
         onClose={() => setShowCourseManageModal(false)}
         onViewStudentList={handleViewStudentList}
       />
     </div>
-    )
   );
 }
-

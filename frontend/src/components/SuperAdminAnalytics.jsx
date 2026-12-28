@@ -12,7 +12,7 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
-  ResponsiveContainer
+  ResponsiveContainer,
 } from 'recharts';
 import { superAdminAPI } from '../services/api';
 import {
@@ -22,7 +22,7 @@ import {
   BarChart3,
   AlertCircle,
   RefreshCw,
-  Download
+  Download,
 } from 'lucide-react';
 
 const SuperAdminAnalytics = () => {
@@ -41,20 +41,8 @@ const SuperAdminAnalytics = () => {
     trial: '#8B5CF6',
     basic: '#3B82F6',
     premium: '#10B981',
-    enterprise: '#F59E0B'
+    enterprise: '#F59E0B',
   };
-
-  useEffect(() => {
-    fetchAnalytics();
-  }, []);
-
-  useEffect(() => {
-    fetchRevenueTrends();
-  }, [selectedMonths]);
-
-  useEffect(() => {
-    fetchSubscriptionsList();
-  }, [currentPage, filterStatus, filterPlan]);
 
   const fetchAnalytics = async () => {
     try {
@@ -81,7 +69,7 @@ const SuperAdminAnalytics = () => {
         page: currentPage,
         limit: pageSize,
         paymentStatus: filterStatus,
-        plan: filterPlan
+        plan: filterPlan,
       };
       const response = await superAdminAPI.getSubscriptionsList(params);
       setSubscriptionsList(response.data.data);
@@ -90,13 +78,29 @@ const SuperAdminAnalytics = () => {
     }
   };
 
+  useEffect(() => {
+    fetchAnalytics();
+  }, []);
+
+  useEffect(() => {
+    fetchRevenueTrends();
+  }, [selectedMonths]);
+
+  useEffect(() => {
+    fetchSubscriptionsList();
+  }, [currentPage, filterStatus, filterPlan]);
+
   const handleRefresh = () => {
     setLoading(true);
     fetchAnalytics();
   };
 
   if (loading && !analytics) {
-    return <div className="flex justify-center items-center h-screen">Loading Analytics...</div>;
+    return (
+      <div className="flex justify-center items-center h-screen">
+        Loading Analytics...
+      </div>
+    );
   }
 
   return (
@@ -104,8 +108,12 @@ const SuperAdminAnalytics = () => {
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Subscription Analytics</h1>
-          <p className="text-slate-600 mt-1">Monitor your SaaS subscription metrics and revenue</p>
+          <h1 className="text-3xl font-bold text-slate-900">
+            Subscription Analytics
+          </h1>
+          <p className="text-slate-600 mt-1">
+            Monitor your SaaS subscription metrics and revenue
+          </p>
         </div>
         <button
           onClick={handleRefresh}
@@ -119,15 +127,17 @@ const SuperAdminAnalytics = () => {
       {/* Key Metrics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* MRR Card */}
-        <div className="bg-linear-to-br from-blue-50 to-blue-100 rounded-xl shadow-md p-6 border border-blue-200">
+        <div className="bg-linear-to-br from-violet-50 to-violet-100 rounded-xl shadow-md p-6 border border-violet-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-600 text-sm font-medium">Monthly Recurring Revenue</p>
-              <p className="text-3xl font-bold text-blue-900 mt-2">
+              <p className="text-violet-600 text-sm font-medium">
+                Monthly Recurring Revenue
+              </p>
+              <p className="text-3xl font-bold text-violet-900 mt-2">
                 ₹{analytics?.metrics?.totalMRR?.toLocaleString('en-IN')}
               </p>
             </div>
-            <div className="bg-blue-500 rounded-lg p-3">
+            <div className="bg-violet-500 rounded-lg p-3">
               <DollarSign className="w-6 h-6 text-white" />
             </div>
           </div>
@@ -137,7 +147,9 @@ const SuperAdminAnalytics = () => {
         <div className="bg-linear-to-br from-green-50 to-green-100 rounded-xl shadow-md p-6 border border-green-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-600 text-sm font-medium">Annual Recurring Revenue</p>
+              <p className="text-green-600 text-sm font-medium">
+                Annual Recurring Revenue
+              </p>
               <p className="text-3xl font-bold text-green-900 mt-2">
                 ₹{analytics?.metrics?.totalARR?.toLocaleString('en-IN')}
               </p>
@@ -152,7 +164,9 @@ const SuperAdminAnalytics = () => {
         <div className="bg-linear-to-br from-purple-50 to-purple-100 rounded-xl shadow-md p-6 border border-purple-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-600 text-sm font-medium">Active Subscriptions</p>
+              <p className="text-purple-600 text-sm font-medium">
+                Active Subscriptions
+              </p>
               <p className="text-3xl font-bold text-purple-900 mt-2">
                 {analytics?.metrics?.activeSubscriptions || 0}
               </p>
@@ -170,7 +184,9 @@ const SuperAdminAnalytics = () => {
         <div className="bg-linear-to-br from-red-50 to-red-100 rounded-xl shadow-md p-6 border border-red-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-red-600 text-sm font-medium">Overdue Payments</p>
+              <p className="text-red-600 text-sm font-medium">
+                Overdue Payments
+              </p>
               <p className="text-3xl font-bold text-red-900 mt-2">
                 {analytics?.metrics?.overduPayments || 0}
               </p>
@@ -186,14 +202,18 @@ const SuperAdminAnalytics = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Plan Breakdown */}
         <div className="bg-white rounded-xl shadow-md p-6">
-          <h2 className="text-lg font-semibold text-slate-900 mb-4">Plan Distribution</h2>
+          <h2 className="text-lg font-semibold text-slate-900 mb-4">
+            Plan Distribution
+          </h2>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
               <Pie
-                data={Object.entries(analytics?.planBreakdown || {}).map(([plan, data]) => ({
-                  name: plan.charAt(0).toUpperCase() + plan.slice(1),
-                  value: data.count
-                }))}
+                data={Object.entries(analytics?.planBreakdown || {}).map(
+                  ([plan, data]) => ({
+                    name: plan.charAt(0).toUpperCase() + plan.slice(1),
+                    value: data.count,
+                  }),
+                )}
                 cx="50%"
                 cy="50%"
                 innerRadius={60}
@@ -212,30 +232,41 @@ const SuperAdminAnalytics = () => {
 
           {/* Plan Stats */}
           <div className="mt-6 space-y-3">
-            {Object.entries(analytics?.planBreakdown || {}).map(([plan, data]) => (
-              <div key={plan} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                <div className="flex items-center space-x-2">
-                  <div
-                    className="w-3 h-3 rounded-full"
-                    style={{ backgroundColor: chartColors[plan] }}
-                  ></div>
-                  <span className="text-sm font-medium text-slate-700 capitalize">{plan}</span>
+            {Object.entries(analytics?.planBreakdown || {}).map(
+              ([plan, data]) => (
+                <div
+                  key={plan}
+                  className="flex items-center justify-between p-3 bg-slate-50 rounded-lg"
+                >
+                  <div className="flex items-center space-x-2">
+                    <div
+                      className="w-3 h-3 rounded-full"
+                      style={{ backgroundColor: chartColors[plan] }}
+                    ></div>
+                    <span className="text-sm font-medium text-slate-700 capitalize">
+                      {plan}
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {data.count}
+                    </p>
+                    <p className="text-xs text-slate-600">
+                      ₹{data.revenue.toLocaleString('en-IN')}/mo
+                    </p>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm font-semibold text-slate-900">{data.count}</p>
-                  <p className="text-xs text-slate-600">
-                    ₹{data.revenue.toLocaleString('en-IN')}/mo
-                  </p>
-                </div>
-              </div>
-            ))}
+              ),
+            )}
           </div>
         </div>
 
         {/* Revenue Trends */}
         <div className="lg:col-span-2 bg-white rounded-xl shadow-md p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-slate-900">Revenue Trends</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 className="text-lg font-semibold text-slate-900">
+              Revenue Trends
+            </h2>
             <div className="flex space-x-2">
               {[3, 6, 12].map((months) => (
                 <button
@@ -263,7 +294,7 @@ const SuperAdminAnalytics = () => {
                   backgroundColor: '#1e293b',
                   border: 'none',
                   borderRadius: '8px',
-                  color: '#fff'
+                  color: '#fff',
                 }}
                 formatter={(value) => `₹${value.toLocaleString('en-IN')}`}
               />
@@ -295,7 +326,9 @@ const SuperAdminAnalytics = () => {
       {/* Subscriptions List */}
       <div className="bg-white rounded-xl shadow-md p-6">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-semibold text-slate-900">Subscription Details</h2>
+          <h2 className="text-lg font-semibold text-slate-900">
+            Subscription Details
+          </h2>
           <button className="flex items-center space-x-2 text-red-600 hover:text-red-700 font-medium">
             <Download className="w-4 h-4" />
             <span>Export</span>
@@ -340,21 +373,40 @@ const SuperAdminAnalytics = () => {
           <table className="w-full">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50">
-                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900">School Name</th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900">Plan</th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900">Student Count</th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900">Monthly Revenue</th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900">Status</th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900">Next Payment</th>
+                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900">
+                  School Name
+                </th>
+                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900">
+                  Plan
+                </th>
+                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900">
+                  Student Count
+                </th>
+                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900">
+                  Monthly Revenue
+                </th>
+                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900">
+                  Status
+                </th>
+                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900">
+                  Next Payment
+                </th>
               </tr>
             </thead>
             <tbody>
               {subscriptionsList?.subscriptions?.map((subscription) => (
-                <tr key={subscription._id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                <tr
+                  key={subscription._id}
+                  className="border-b border-slate-100 hover:bg-slate-50 transition-colors"
+                >
                   <td className="px-6 py-4">
                     <div>
-                      <p className="font-medium text-slate-900">{subscription.name}</p>
-                      <p className="text-sm text-slate-600">{subscription.email}</p>
+                      <p className="font-medium text-slate-900">
+                        {subscription.name}
+                      </p>
+                      <p className="text-sm text-slate-600">
+                        {subscription.email}
+                      </p>
                     </div>
                   </td>
                   <td className="px-6 py-4">
@@ -362,10 +414,11 @@ const SuperAdminAnalytics = () => {
                       className="px-3 py-1 rounded-full text-xs font-semibold"
                       style={{
                         backgroundColor: chartColors[subscription.plan] + '20',
-                        color: chartColors[subscription.plan]
+                        color: chartColors[subscription.plan],
                       }}
                     >
-                      {subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1)}
+                      {subscription.plan.charAt(0).toUpperCase() +
+                        subscription.plan.slice(1)}
                     </span>
                   </td>
                   <td className="px-6 py-4">
@@ -384,10 +437,10 @@ const SuperAdminAnalytics = () => {
                         subscription.paymentStatus === 'active'
                           ? 'bg-green-100 text-green-800'
                           : subscription.paymentStatus === 'overdue'
-                          ? 'bg-red-100 text-red-800'
-                          : subscription.paymentStatus === 'failed'
-                          ? 'bg-orange-100 text-orange-800'
-                          : 'bg-slate-100 text-slate-800'
+                            ? 'bg-red-100 text-red-800'
+                            : subscription.paymentStatus === 'failed'
+                              ? 'bg-orange-100 text-orange-800'
+                              : 'bg-slate-100 text-slate-800'
                       }`}
                     >
                       {subscription.paymentStatus.charAt(0).toUpperCase() +
@@ -396,7 +449,9 @@ const SuperAdminAnalytics = () => {
                   </td>
                   <td className="px-6 py-4 text-sm text-slate-600">
                     {subscription.nextPaymentDate
-                      ? new Date(subscription.nextPaymentDate).toLocaleDateString('en-IN')
+                      ? new Date(
+                          subscription.nextPaymentDate,
+                        ).toLocaleDateString('en-IN')
                       : 'N/A'}
                   </td>
                 </tr>
@@ -407,11 +462,14 @@ const SuperAdminAnalytics = () => {
 
         {/* Pagination */}
         {subscriptionsList?.pagination && (
-          <div className="flex items-center justify-between mt-6 pt-4 border-t border-slate-200">
+          <div className="flex flex-wrap items-center justify-between gap-3 mt-6 pt-4 border-t border-slate-200">
             <p className="text-sm text-slate-600">
               Showing {(currentPage - 1) * pageSize + 1} to{' '}
-              {Math.min(currentPage * pageSize, subscriptionsList.pagination.total)} of{' '}
-              {subscriptionsList.pagination.total} subscriptions
+              {Math.min(
+                currentPage * pageSize,
+                subscriptionsList.pagination.total,
+              )}{' '}
+              of {subscriptionsList.pagination.total} subscriptions
             </p>
             <div className="flex space-x-2">
               <button
@@ -436,7 +494,12 @@ const SuperAdminAnalytics = () => {
               ))}
               <button
                 onClick={() =>
-                  setCurrentPage(Math.min(subscriptionsList.pagination.pages, currentPage + 1))
+                  setCurrentPage(
+                    Math.min(
+                      subscriptionsList.pagination.pages,
+                      currentPage + 1,
+                    ),
+                  )
                 }
                 disabled={currentPage === subscriptionsList.pagination.pages}
                 className="px-3 py-1 border border-slate-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50"

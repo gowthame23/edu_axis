@@ -13,34 +13,6 @@ const TeacherStudents = () => {
   const [availableGrades, setAvailableGrades] = useState([]);
   const [teacherCourses, setTeacherCourses] = useState([]);
 
-  useEffect(() => {
-    fetchTeacherCourses();
-  }, []);
-
-  useEffect(() => {
-    // Check if a course was passed via navigation state
-    if (location.state?.selectedCourse && teacherCourses.length > 0) {
-      const course = location.state.selectedCourse;
-      setSelectedGrade(course.grade.toString());
-      setSelectedCourse(course._id);
-      // Don't fetch here, let the next useEffect handle it
-    } else if (teacherCourses.length > 0 && !selectedGrade) {
-      // Only auto-select grade if no course was passed
-      const grades = [...new Set(teacherCourses.map(c => c.grade))].sort((a, b) => a - b);
-      if (grades.length > 0) {
-        setSelectedGrade(grades[0].toString());
-      }
-    }
-  }, [location.state, teacherCourses]);
-
-  useEffect(() => {
-    if (selectedGrade && selectedCourse && selectedCourse !== 'all') {
-      fetchStudentsByCourse(selectedCourse);
-    } else if (selectedGrade && selectedCourse === 'all') {
-      fetchStudentsByGrade(selectedGrade);
-    }
-  }, [selectedGrade, selectedCourse]);
-
   const fetchTeacherCourses = async () => {
     try {
       setLoading(true);
@@ -48,7 +20,9 @@ const TeacherStudents = () => {
       if (response.data.courses) {
         setTeacherCourses(response.data.courses);
         // Extract unique grades from teacher's courses
-        const grades = [...new Set(response.data.courses.map(course => course.grade))].sort((a, b) => a - b);
+        const grades = [
+          ...new Set(response.data.courses.map((course) => course.grade)),
+        ].sort((a, b) => a - b);
         setAvailableGrades(grades);
         // Don't auto-select grade here, let the other useEffect handle it
       }
@@ -89,11 +63,43 @@ const TeacherStudents = () => {
     }
   };
 
+  useEffect(() => {
+    fetchTeacherCourses();
+  }, []);
+
+  useEffect(() => {
+    // Check if a course was passed via navigation state
+    if (location.state?.selectedCourse && teacherCourses.length > 0) {
+      const course = location.state.selectedCourse;
+      setSelectedGrade(course.grade.toString());
+      setSelectedCourse(course._id);
+      // Don't fetch here, let the next useEffect handle it
+    } else if (teacherCourses.length > 0 && !selectedGrade) {
+      // Only auto-select grade if no course was passed
+      const grades = [...new Set(teacherCourses.map((c) => c.grade))].sort(
+        (a, b) => a - b,
+      );
+      if (grades.length > 0) {
+        setSelectedGrade(grades[0].toString());
+      }
+    }
+  }, [location.state, teacherCourses]);
+
+  useEffect(() => {
+    if (selectedGrade && selectedCourse && selectedCourse !== 'all') {
+      fetchStudentsByCourse(selectedCourse);
+    } else if (selectedGrade && selectedCourse === 'all') {
+      fetchStudentsByGrade(selectedGrade);
+    }
+  }, [selectedGrade, selectedCourse]);
+
   // Get courses for selected grade
-  const coursesForGrade = teacherCourses.filter(course => course.grade.toString() === selectedGrade);
+  const coursesForGrade = teacherCourses.filter(
+    (course) => course.grade.toString() === selectedGrade,
+  );
 
   // Filter students based on search query
-  const filteredStudents = allStudents.filter(student => {
+  const filteredStudents = allStudents.filter((student) => {
     if (!searchQuery) return true;
     const query = searchQuery.toLowerCase();
     return (
@@ -131,7 +137,7 @@ const TeacherStudents = () => {
               {availableGrades.length === 0 ? (
                 <option value="">No grades available</option>
               ) : (
-                availableGrades.map(grade => (
+                availableGrades.map((grade) => (
                   <option key={grade} value={grade}>
                     Grade {grade}
                   </option>
@@ -152,7 +158,7 @@ const TeacherStudents = () => {
               disabled={!selectedGrade || coursesForGrade.length === 0}
             >
               <option value="all">All Courses</option>
-              {coursesForGrade.map(course => (
+              {coursesForGrade.map((course) => (
                 <option key={course._id} value={course._id}>
                   {course.name} ({course.code})
                 </option>
@@ -187,7 +193,9 @@ const TeacherStudents = () => {
       ) : !selectedGrade ? (
         <div className="bg-white rounded-xl shadow-md p-12 text-center border border-slate-100">
           <Users className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-slate-900 mb-2">Select a Grade</h3>
+          <h3 className="text-xl font-semibold text-slate-900 mb-2">
+            Select a Grade
+          </h3>
           <p className="text-slate-600">
             Please select a grade to view students.
           </p>
@@ -195,9 +203,11 @@ const TeacherStudents = () => {
       ) : filteredStudents.length === 0 ? (
         <div className="bg-white rounded-xl shadow-md p-12 text-center border border-slate-100">
           <Users className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-slate-900 mb-2">No Students Found</h3>
+          <h3 className="text-xl font-semibold text-slate-900 mb-2">
+            No Students Found
+          </h3>
           <p className="text-slate-600">
-            {searchQuery 
+            {searchQuery
               ? 'No students match your search criteria.'
               : selectedCourse !== 'all'
                 ? `No students are enrolled in this course.`
@@ -207,14 +217,16 @@ const TeacherStudents = () => {
       ) : (
         <div className="bg-white rounded-xl shadow-md border border-slate-100 overflow-hidden">
           {/* Stats Header */}
-          <div className="bg-linear-to-r from-green-600 to-green-700 p-6 text-white">
+          <div className="bg-linear-to-r from-violet-600 to-violet-700 p-6 text-white">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
                 <Users className="w-6 h-6" />
               </div>
               <div>
                 <p className="text-green-100 text-sm">
-                  {selectedCourse === 'all' ? `Grade ${selectedGrade} Students` : 'Course Students'}
+                  {selectedCourse === 'all'
+                    ? `Grade ${selectedGrade} Students`
+                    : 'Course Students'}
                 </p>
                 <p className="text-3xl font-bold">{filteredStudents.length}</p>
                 {searchQuery && (
@@ -250,7 +262,10 @@ const TeacherStudents = () => {
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {filteredStudents.map((student, index) => (
-                  <tr key={student._id} className="hover:bg-slate-50 transition-colors">
+                  <tr
+                    key={student._id}
+                    className="hover:bg-slate-50 transition-colors"
+                  >
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
                       {index + 1}
                     </td>
@@ -262,12 +277,14 @@ const TeacherStudents = () => {
                           </span>
                         </div>
                         <div>
-                          <p className="font-medium text-slate-900">{student.name}</p>
+                          <p className="font-medium text-slate-900">
+                            {student.name}
+                          </p>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="px-3 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full">
+                      <span className="px-3 py-1 bg-violet-100 text-violet-700 text-xs font-medium rounded-full">
                         {student.studentId || 'N/A'}
                       </span>
                     </td>
@@ -288,10 +305,11 @@ const TeacherStudents = () => {
           {/* Footer */}
           <div className="bg-slate-50 px-6 py-4 border-t border-slate-200">
             <p className="text-sm text-slate-600">
-              Showing {filteredStudents.length} student{filteredStudents.length !== 1 ? 's' : ''} 
-              {selectedCourse === 'all' 
-                ? ` in Grade ${selectedGrade}` 
-                : ` in ${coursesForGrade.find(c => c._id === selectedCourse)?.name || 'selected course'}`}
+              Showing {filteredStudents.length} student
+              {filteredStudents.length !== 1 ? 's' : ''}
+              {selectedCourse === 'all'
+                ? ` in Grade ${selectedGrade}`
+                : ` in ${coursesForGrade.find((c) => c._id === selectedCourse)?.name || 'selected course'}`}
             </p>
           </div>
         </div>

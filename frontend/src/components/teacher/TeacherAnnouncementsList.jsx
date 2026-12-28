@@ -1,13 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { teacherAPI } from '../../services/api';
-import { Trash2, Search, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Trash2,
+  Search,
+  Filter,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 
 export default function TeacherAnnouncementsList() {
   const [items, setItems] = useState([]);
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(false);
   const [deleting, setDeleting] = useState(null);
-  const [filters, setFilters] = useState({ search: '', courseId: '', grade: '', priority: '' });
+  const [filters, setFilters] = useState({
+    search: '',
+    courseId: '',
+    grade: '',
+    priority: '',
+  });
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
@@ -48,7 +59,7 @@ export default function TeacherAnnouncementsList() {
     try {
       setDeleting(id);
       await teacherAPI.deleteAnnouncement(id);
-      setItems(prev => prev.filter(item => item._id !== id));
+      setItems((prev) => prev.filter((item) => item._id !== id));
     } catch (e) {
       console.error('Failed to delete announcement', e);
       alert('Failed to delete announcement');
@@ -57,24 +68,33 @@ export default function TeacherAnnouncementsList() {
     }
   };
 
-  if (loading) return <div className="text-slate-600">Loading announcements…</div>;
-  if (!items.length) return <div className="text-slate-600 text-sm">Your posted announcements will appear here.</div>;
+  if (loading)
+    return <div className="text-slate-600">Loading announcements…</div>;
+  if (!items.length)
+    return (
+      <div className="text-slate-600 text-sm">
+        Your posted announcements will appear here.
+      </div>
+    );
 
   // Get courses filtered by selected grade
   const coursesForGrade = filters.grade
-    ? courses.filter(c => c.grade.toString() === filters.grade)
+    ? courses.filter((c) => c.grade.toString() === filters.grade)
     : courses;
 
   // Filter announcements
-  const filteredItems = items.filter(announcement => {
+  const filteredItems = items.filter((announcement) => {
     if (filters.search) {
       const searchLower = filters.search.toLowerCase();
-      const matchesSearch = 
+      const matchesSearch =
         announcement.title.toLowerCase().includes(searchLower) ||
         announcement.content.toLowerCase().includes(searchLower);
       if (!matchesSearch) return false;
     }
-    if (filters.grade && announcement.courseId?.grade?.toString() !== filters.grade) {
+    if (
+      filters.grade &&
+      announcement.courseId?.grade?.toString() !== filters.grade
+    ) {
       return false;
     }
     if (filters.courseId && announcement.courseId?._id !== filters.courseId) {
@@ -104,7 +124,7 @@ export default function TeacherAnnouncementsList() {
           <Filter className="w-5 h-5 text-slate-600" />
           <h3 className="font-semibold text-slate-900">Filter Announcements</h3>
         </div>
-        
+
         {/* Search Bar */}
         <div className="mb-3">
           <div className="relative">
@@ -113,7 +133,9 @@ export default function TeacherAnnouncementsList() {
               type="text"
               placeholder="Search announcements..."
               value={filters.search}
-              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+              onChange={(e) =>
+                setFilters({ ...filters, search: e.target.value })
+              }
               className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
             />
           </div>
@@ -122,7 +144,9 @@ export default function TeacherAnnouncementsList() {
         {/* Filter Dropdowns */}
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Grade</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Grade
+            </label>
             <select
               value={filters.grade}
               onChange={(e) => {
@@ -132,13 +156,19 @@ export default function TeacherAnnouncementsList() {
               className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
             >
               <option value="">All Grades</option>
-              {[...new Set(courses.map(c => c.grade))].sort((a, b) => a - b).map(g => (
-                <option key={g} value={g}>Grade {g}</option>
-              ))}
+              {[...new Set(courses.map((c) => c.grade))]
+                .sort((a, b) => a - b)
+                .map((g) => (
+                  <option key={g} value={g}>
+                    Grade {g}
+                  </option>
+                ))}
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Course</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Course
+            </label>
             <select
               value={filters.courseId}
               onChange={(e) => {
@@ -149,7 +179,7 @@ export default function TeacherAnnouncementsList() {
               className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent disabled:bg-slate-100"
             >
               <option value="">All Courses</option>
-              {coursesForGrade.map(course => (
+              {coursesForGrade.map((course) => (
                 <option key={course._id} value={course._id}>
                   {course.name}
                 </option>
@@ -157,7 +187,9 @@ export default function TeacherAnnouncementsList() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Priority</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Priority
+            </label>
             <select
               value={filters.priority}
               onChange={(e) => {
@@ -181,55 +213,72 @@ export default function TeacherAnnouncementsList() {
           No announcements match your filters
         </div>
       ) : (
-    <div className="space-y-3">
-      {currentItems.map((a) => (
-        <div key={a._id} className="p-4 border border-slate-200 rounded-lg hover:border-slate-300 transition-colors">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <p className="font-semibold text-slate-900 truncate">{a.title}</p>
-                {a.courseId && (
-                  <span className="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded shrink-0">
-                    {a.courseId.name} • Grade {a.courseId.grade}
-                  </span>
-                )}
-                <span className={`px-2 py-0.5 text-xs rounded shrink-0 ${
-                  a.priority === 'urgent' ? 'bg-red-100 text-red-700' :
-                  a.priority === 'high' ? 'bg-orange-100 text-orange-700' :
-                  a.priority === 'low' ? 'bg-slate-100 text-slate-600' :
-                  'bg-blue-100 text-blue-700'
-                }`}>
-                  {a.priority?.toUpperCase()}
-                </span>
-              </div>
-              <p className="text-sm text-slate-600 mt-1 line-clamp-2">{a.content}</p>
-              <p className="text-xs text-slate-400 mt-2">
-                {new Date(a.createdAt).toLocaleDateString()} at {new Date(a.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-              </p>
-            </div>
-            <button
-              onClick={() => handleDelete(a._id)}
-              disabled={deleting === a._id}
-              className="shrink-0 p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
-              title="Delete announcement"
+        <div className="space-y-3">
+          {currentItems.map((a) => (
+            <div
+              key={a._id}
+              className="p-4 border border-slate-200 rounded-lg hover:border-slate-300 transition-colors"
             >
-              {deleting === a._id ? (
-                <div className="w-4 h-4 border-2 border-red-600 border-t-transparent rounded-full animate-spin"></div>
-              ) : (
-                <Trash2 className="w-4 h-4" />
-              )}
-            </button>
-          </div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1 flex-wrap">
+                    <p className="font-semibold text-slate-900 truncate">
+                      {a.title}
+                    </p>
+                    {a.courseId && (
+                      <span className="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded shrink-0">
+                        {a.courseId.name} • Grade {a.courseId.grade}
+                      </span>
+                    )}
+                    <span
+                      className={`px-2 py-0.5 text-xs rounded shrink-0 ${
+                        a.priority === 'urgent'
+                          ? 'bg-red-100 text-red-700'
+                          : a.priority === 'high'
+                            ? 'bg-orange-100 text-orange-700'
+                            : a.priority === 'low'
+                              ? 'bg-slate-100 text-slate-600'
+                              : 'bg-violet-100 text-violet-700'
+                      }`}
+                    >
+                      {a.priority?.toUpperCase()}
+                    </span>
+                  </div>
+                  <p className="text-sm text-slate-600 mt-1 line-clamp-2">
+                    {a.content}
+                  </p>
+                  <p className="text-xs text-slate-400 mt-2">
+                    {new Date(a.createdAt).toLocaleDateString()} at{' '}
+                    {new Date(a.createdAt).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleDelete(a._id)}
+                  disabled={deleting === a._id}
+                  className="shrink-0 p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
+                  title="Delete announcement"
+                >
+                  {deleting === a._id ? (
+                    <div className="w-4 h-4 border-2 border-red-600 border-t-transparent rounded-full animate-spin"></div>
+                  ) : (
+                    <Trash2 className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
-      ))}
-    </div>
       )}
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
         <div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-4">
           <div className="text-sm text-slate-600">
-            Showing {startIndex + 1}-{Math.min(endIndex, filteredItems.length)} of {filteredItems.length} announcements
+            Showing {startIndex + 1}-{Math.min(endIndex, filteredItems.length)}{' '}
+            of {filteredItems.length} announcements
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -240,7 +289,7 @@ export default function TeacherAnnouncementsList() {
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            
+
             <div className="flex items-center gap-1">
               {[...Array(totalPages)].map((_, i) => {
                 const page = i + 1;
