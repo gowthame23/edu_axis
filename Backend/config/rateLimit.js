@@ -3,6 +3,7 @@
  * Protects against brute-force attacks
  */
 
+import crypto from 'crypto';
 import rateLimit from 'express-rate-limit';
 
 // General API rate limiter
@@ -32,6 +33,31 @@ export const authLimiter = rateLimit({
   },
 });
 
+// Wrong passwords per account (email), not per address. On the live site
+// requests come through Vercel and Render's proxies, so the address the IP
+// limit sees can change on every request. Keying on the email still slows
+// down anyone guessing one account's password. The email is only kept hashed.
+export const accountLoginKey = (req) => {
+  const email = typeof req.body?.email === 'string' ? req.body.email : '';
+  return (
+    'acct:' +
+    crypto.createHash('sha256').update(email.trim().toLowerCase()).digest('hex')
+  );
+};
+
+export const accountLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 5, // 5 wrong passwords for one account
+  skipSuccessfulRequests: true,
+  keyGenerator: accountLoginKey,
+  message: {
+    success: false,
+    message: 'Too many login attempts, please try again after 15 minutes.',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // Rate limiter for file uploads
 export const uploadLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
@@ -42,4 +68,4 @@ export const uploadLimiter = rateLimit({
   },
 });
 
-export default { apiLimiter, authLimiter, uploadLimiter };
+export default { apiLimiter, authLimiter, accountLoginLimiter, uploadLimiter };
