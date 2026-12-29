@@ -80,21 +80,6 @@ export const studentPaths = {
   '/api/student/fees': {
     get: operation({ summary: 'Get fee records', tag: 'Student' }),
   },
-  '/api/student/payment': {
-    post: operation({
-      summary: 'Create payment request',
-      tag: 'Student',
-      requestBody: jsonBody({
-        type: 'object',
-        required: ['feeId', 'amount'],
-        properties: {
-          feeId: { type: 'string' },
-          amount: { type: 'number', example: 2500 },
-          method: { type: 'string', example: 'card' },
-        },
-      }),
-    }),
-  },
   '/api/student/payment/razorpay/order': {
     post: operation({
       summary: 'Create Razorpay order for student fee payment',

@@ -185,7 +185,12 @@ export const adminUpdateTimetable = async (req, res) => {
 export const adminDeleteTimetable = async (req, res) => {
   try {
     const { id } = req.params;
-    await Timetable.findOneAndDelete({ _id: id, schoolId: req.schoolId });
+    const removed = await Timetable.findOneAndDelete({
+      _id: id,
+      schoolId: req.schoolId,
+    });
+    if (!removed)
+      return res.status(404).json({ success: false, message: 'Timetable not found' });
     res.json({ success: true, message: 'Timetable deleted' });
   } catch (error) {
     console.error('Admin delete timetable error:', error);
@@ -198,7 +203,12 @@ export const adminDeleteTimetable = async (req, res) => {
 export const adminDeleteLibraryResource = async (req, res) => {
   try {
     const { id } = req.params;
-    await LibraryResource.findOneAndDelete({ _id: id, schoolId: req.schoolId });
+    const removed = await LibraryResource.findOneAndDelete({
+      _id: id,
+      schoolId: req.schoolId,
+    });
+    if (!removed)
+      return res.status(404).json({ success: false, message: 'Resource not found' });
     res.json({ success: true, message: 'Resource deleted' });
   } catch (error) {
     console.error('Admin delete library resource error:', error);

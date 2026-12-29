@@ -4,6 +4,7 @@
  */
 
 import logger from '../config/logger.js';
+import { looksLikeBadInput } from './safeJsonErrors.js';
 
 // Custom error class
 export class AppError extends Error {
@@ -107,7 +108,9 @@ const errorHandler = (err, req, res, _next) => {
 
   if (process.env.NODE_ENV === 'development') {
     sendErrorDev(err, res);
-  } else if (process.env.NODE_ENV === 'production') {
+  } else {
+    // Every other NODE_ENV (production, test, unset) gets the safe reply.
+    // Before, an unset NODE_ENV sent no reply at all and the request hung.
     let error = { ...err };
     error.message = err.message;
 
@@ -118,6 +121,12 @@ const errorHandler = (err, req, res, _next) => {
     if (err.name === 'JsonWebTokenError') error = handleJWTError();
     if (err.name === 'TokenExpiredError') error = handleJWTExpiredError();
     if (err.name === 'MulterError') error = handleMulterError(err);
+    if (!error.isOperational && looksLikeBadInput(err.message)) {
+      error = new AppError(
+        'Invalid input. Please check the values and try again.',
+        400,
+      );
+    }
 
     sendErrorProd(error, res);
   }

@@ -38,17 +38,22 @@ const seedDatabase = async () => {
       console.log('School SCH001 already exists.');
     }
 
-    // Seed Super Admin
-    let superAdmin = await User.findOne({ email: 'superadmin@eduaxis.com' });
-    if (!superAdmin) {
+    // Seed Super Admin. It is not a public demo login: its password comes
+    // from SUPERADMIN_PASSWORD and is never printed.
+    const superAdminEmail = process.env.SUPERADMIN_EMAIL || 'superadmin@eduaxis.com';
+    const superAdminPassword = process.env.SUPERADMIN_PASSWORD;
+    let superAdmin = await User.findOne({ email: superAdminEmail });
+    if (!superAdmin && superAdminPassword) {
       superAdmin = await User.create({
         name: 'System SuperAdmin',
-        email: 'superadmin@eduaxis.com',
-        password: 'password123',
+        email: superAdminEmail,
+        password: superAdminPassword,
         role: 'superadmin',
         phone: '+1 000 000 0000',
       });
-      console.log('Created Super Admin: superadmin@eduaxis.com / password123');
+      console.log(`Created Super Admin: ${superAdminEmail} (password from SUPERADMIN_PASSWORD)`);
+    } else if (!superAdmin) {
+      console.log('Skipped Super Admin: set SUPERADMIN_PASSWORD to create it.');
     }
 
     // Seed School Admin
@@ -143,7 +148,7 @@ const seedDatabase = async () => {
       'Student:    student@greenwood.edu    / password123 (School Code: SCH001)',
     );
     console.log(
-      'SuperAdmin: superadmin@eduaxis.com   / password123 (URL: /system-access)',
+      'SuperAdmin: your private SUPERADMIN_PASSWORD (URL: /system-access)',
     );
 
     process.exit(0);

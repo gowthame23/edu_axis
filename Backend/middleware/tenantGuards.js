@@ -91,3 +91,23 @@ export const assertSameSchoolCourse = async (
 
   return course;
 };
+
+// A student may only open their own records. Staff of the same school pass
+// (each controller still limits the query to req.user.schoolId).
+// staffRoles lists which other roles may look; teachers are left out where
+// the record is private to the student (e.g. their own feedback).
+export const studentSelfOnly =
+  (param = 'studentId', staffRoles = ['teacher', 'admin']) =>
+  (req, res, next) => {
+    const role = req.user?.role;
+    if (role === 'student') {
+      if (String(req.params[param]) !== String(req.user._id)) {
+        return next(new AppError('Access denied', 403));
+      }
+      return next();
+    }
+    if (!staffRoles.includes(role)) {
+      return next(new AppError('Access denied', 403));
+    }
+    return next();
+  };

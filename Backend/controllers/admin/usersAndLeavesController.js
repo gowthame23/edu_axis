@@ -8,6 +8,7 @@ import {
 } from '../../services/cacheService.js';
 
 import { escapeRegex } from '../../utils/escapeRegex.js';
+import { isLockedDemoAccount, DEMO_LOCK_MESSAGE } from '../../utils/demoLock.js';
 // Get all users
 export const getUsers = async (req, res) => {
   try {
@@ -42,6 +43,25 @@ export const getUsers = async (req, res) => {
   }
 };
 
+// A school admin can only manage people inside their own school, so these are
+// the only roles they may give. 'superadmin' runs the whole platform and is
+// never handed out from a school's admin screen.
+const SCHOOL_ROLES = ['student', 'teacher', 'admin'];
+
+// Fields a school admin may change on an existing user. Anything else in the
+// request (schoolId, tokenVersion, status flags, ...) is ignored.
+const EDITABLE_USER_FIELDS = [
+  'name',
+  'email',
+  'role',
+  'phone',
+  'dateOfBirth',
+  'grade',
+  'section',
+  'subject',
+  'gradesTeaching',
+];
+
 // Create new user
 export const createUser = async (req, res) => {
   try {
@@ -56,7 +76,15 @@ export const createUser = async (req, res) => {
       });
     }
 
-    const exists = await User.findOne({ email: email.toLowerCase() });
+    const newRole = String(role || 'student').toLowerCase();
+    if (!SCHOOL_ROLES.includes(newRole)) {
+      return res.status(403).json({
+        success: false,
+        message: 'A school admin can only add students, teachers or admins.',
+      });
+    }
+
+    const exists = await User.findOne({ email: String(email).toLowerCase() });
     if (exists) {
       return res.status(400).json({
         success: false,
@@ -68,7 +96,7 @@ export const createUser = async (req, res) => {
       name,
       email,
       password, // Will be hashed by pre-save hook
-      role: (role || 'student').toLowerCase(),
+      role: newRole,
       schoolId: req.schoolId, // Add school context from auth middleware
       phone,
       dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : undefined,
@@ -109,24 +137,45 @@ export const createUser = async (req, res) => {
 export const updateUser = async (req, res) => {
   try {
     const { id } = req.params;
-    const updates = req.body;
+    const body = req.body || {};
 
-    if (updates.email) updates.email = updates.email.toLowerCase();
-    if (updates.role) updates.role = updates.role.toLowerCase();
-    if (updates.dateOfBirth)
-      updates.dateOfBirth = new Date(updates.dateOfBirth);
-
-    const updatedUser = await User.findOneAndUpdate(
-      { _id: id, schoolId: req.schoolId },
-      updates,
-      { new: true, runValidators: true },
-    ).select('-password');
-
-    if (!updatedUser) {
+    const user = await User.findOne({ _id: id, schoolId: req.schoolId });
+    if (!user) {
       return res
         .status(404)
         .json({ success: false, message: 'User not found' });
     }
+    if (
+      isLockedDemoAccount(user) &&
+      (body.password || body.email !== undefined || body.role !== undefined)
+    ) {
+      return res.status(403).json({ success: false, message: DEMO_LOCK_MESSAGE });
+    }
+
+    if (body.role !== undefined) {
+      const newRole = String(body.role).toLowerCase();
+      if (!SCHOOL_ROLES.includes(newRole)) {
+        return res.status(403).json({
+          success: false,
+          message: 'A school admin can only give the student, teacher or admin role.',
+        });
+      }
+      body.role = newRole;
+    }
+    if (body.email) body.email = String(body.email).toLowerCase();
+    if (body.dateOfBirth) body.dateOfBirth = new Date(body.dateOfBirth);
+
+    for (const field of EDITABLE_USER_FIELDS) {
+      if (body[field] !== undefined) user[field] = body[field];
+    }
+    // Setting the password on the document (not via a raw update) lets the
+    // pre-save hook hash it; bumping tokenVersion signs the user out elsewhere.
+    if (body.password) {
+      user.password = body.password;
+      user.tokenVersion = (user.tokenVersion || 0) + 1;
+    }
+    await user.save();
+    const updatedUser = await User.findById(user._id).select('-password');
 
     await delCacheByPattern(`admin-users:${req.schoolId}:*`);
 
@@ -157,6 +206,12 @@ export const updateUser = async (req, res) => {
 export const deleteUser = async (req, res) => {
   try {
     const { id } = req.params;
+    const target = await User.findOne({ _id: id, schoolId: req.schoolId })
+      .select('email')
+      .lean();
+    if (isLockedDemoAccount(target)) {
+      return res.status(403).json({ success: false, message: DEMO_LOCK_MESSAGE });
+    }
     const deleted = await User.findOneAndDelete({
       _id: id,
       schoolId: req.schoolId,

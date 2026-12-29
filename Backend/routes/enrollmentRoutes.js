@@ -7,7 +7,8 @@ import {
   updateEnrollment,
   dropCourse,
 } from '../controllers/enrollmentController.js';
-import { authMiddleware } from '../middleware/auth.js';
+import { authMiddleware, roleMiddleware } from '../middleware/auth.js';
+import { studentSelfOnly } from '../middleware/tenantGuards.js';
 import { registerObjectIdParams } from '../middleware/validateObjectIds.js';
 
 const router = express.Router();
@@ -17,10 +18,10 @@ registerObjectIdParams(router);
 router.use(authMiddleware);
 
 // Get student enrollments
-router.get('/student/:studentId', getStudentEnrollments);
+router.get('/student/:studentId', studentSelfOnly(), getStudentEnrollments);
 
 // Get available courses for enrollment
-router.get('/available/:studentId', getAvailableCourses);
+router.get('/available/:studentId', studentSelfOnly(), getAvailableCourses);
 
 // Enroll in a course
 router.post('/enroll', enrollCourse);
@@ -29,7 +30,8 @@ router.post('/enroll', enrollCourse);
 router.get('/stats/:courseId', getCourseEnrollmentStats);
 
 // Update enrollment (grades, attendance, etc.)
-router.put('/:enrollmentId', updateEnrollment);
+// Only staff change marks; a student must never edit their own grade.
+router.put('/:enrollmentId', roleMiddleware('teacher', 'admin'), updateEnrollment);
 
 // Drop a course
 router.delete('/drop/:enrollmentId', dropCourse);

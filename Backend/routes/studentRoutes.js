@@ -17,7 +17,6 @@ import {
   getFees,
   createFeeRazorpayOrder,
   verifyFeeRazorpayPayment,
-  makePayment,
   downloadReceipt,
   getLibraryResources,
   createLeaveRequest,
@@ -80,7 +79,6 @@ router.delete('/announcements', clearAllAnnouncements);
 router.get('/fees', getFees);
 router.post('/payment/razorpay/order', createFeeRazorpayOrder);
 router.post('/payment/razorpay/verify', verifyFeeRazorpayPayment);
-router.post('/payment', makePayment);
 router.get('/receipt/:paymentId', downloadReceipt);
 
 // Library

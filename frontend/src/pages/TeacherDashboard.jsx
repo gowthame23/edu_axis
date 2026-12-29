@@ -64,6 +64,12 @@ export default function TeacherDashboard() {
   const [attendanceLoading, setAttendanceLoading] = useState(false);
   const [attendanceMarking, setAttendanceMarking] = useState({});
   const [attendanceMap, setAttendanceMap] = useState({}); // { [studentId]: { status, date, remarks } }
+  // The socket handler is set up once, so it reads the chosen course from a
+  // ref. Reading the state directly would keep the first course forever.
+  const attendanceCourseIdRef = useRef('');
+  useEffect(() => {
+    attendanceCourseIdRef.current = attendanceCourseId;
+  }, [attendanceCourseId]);
 
   // Mark attendance helper
   const markAttendanceStatus = useCallback(
@@ -118,9 +124,10 @@ export default function TeacherDashboard() {
     socket.on('attendanceUpdated', (payload) => {
       // payload: { studentId, courseId, record }
       if (!payload) return;
+      const currentCourseId = attendanceCourseIdRef.current;
       if (
-        attendanceCourseId &&
-        String(payload.courseId) !== String(attendanceCourseId)
+        currentCourseId &&
+        String(payload.courseId) !== String(currentCourseId)
       )
         return;
       const sid = String(payload.studentId);
@@ -142,7 +149,7 @@ export default function TeacherDashboard() {
       socketRef.current = null;
       joinedRef.current = null;
     };
-  }, []);
+  }, [user?.id]);
 
   // Ensure join when user becomes available after connect
   useEffect(() => {

@@ -123,7 +123,6 @@ export const studentAPI = {
     api.post('/student/payment/razorpay/order', paymentData),
   verifyFeeRazorpayPayment: (verifyData) =>
     api.post('/student/payment/razorpay/verify', verifyData),
-  makePayment: (paymentData) => api.post('/student/payment', paymentData),
   downloadReceipt: (paymentId) => api.get(`/student/receipt/${paymentId}`),
   getLibrary: (params) => api.get('/student/library', { params }),
   // Messaging

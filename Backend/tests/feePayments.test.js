@@ -9,9 +9,9 @@ import {
 } from '../controllers/adminController.js';
 import {
   getFees as studentGetFees,
-  makePayment as studentMakePayment,
   downloadReceipt as studentDownloadReceipt,
 } from '../controllers/studentController.js';
+import studentRouter from '../routes/studentRoutes.js';
 import Fee from '../models/Fee.js';
 import Payment from '../models/Payment.js';
 import User from '../models/User.js';
@@ -347,91 +347,12 @@ describe('Fee Management & Payment Processing', () => {
       expect(res.body.success).toBe(true);
     });
 
-    it('rejects student payment if fee is from another school', async () => {
-      Fee.findOne = vi.fn().mockResolvedValue(null);
-
-      const req = {
-        schoolId: SCHOOL_A,
-        user: { _id: 'student-a', name: 'Student A', email: 's@a.edu' },
-        body: { feeId: 'fee-b', amount: 3000, paymentMethod: 'Card' },
-      };
-      const res = createRes();
-
-      await studentMakePayment(req, res);
-
-      expect(Fee.findOne).toHaveBeenCalledWith({
-        _id: 'fee-b',
-        schoolId: SCHOOL_A,
-      });
-      expect(res.status).toHaveBeenCalledWith(404);
-      expect(res.body.message).toBe('Fee not found');
-    });
-
-    it('rejects student payment if fee has already been paid', async () => {
-      Fee.findOne = vi
-        .fn()
-        .mockResolvedValue({
-          _id: 'fee-1',
-          schoolId: SCHOOL_A,
-          dueDate: new Date('2026-12-31'),
-        });
-      Payment.findOne = vi
-        .fn()
-        .mockResolvedValue({ _id: 'prev-payment', status: 'completed' });
-
-      const req = {
-        schoolId: SCHOOL_A,
-        user: { _id: 'student-a', name: 'Student A', email: 's@a.edu' },
-        body: { feeId: 'fee-1', amount: 3000, paymentMethod: 'Card' },
-      };
-      const res = createRes();
-
-      await studentMakePayment(req, res);
-
-      expect(Payment.findOne).toHaveBeenCalledWith({
-        schoolId: SCHOOL_A,
-        studentId: 'student-a',
-        feeId: 'fee-1',
-        status: 'completed',
-      });
-      expect(res.status).toHaveBeenCalledWith(400);
-      expect(res.body.message).toContain('already been paid');
-    });
-
-    it('successfully processes student payment and calculates late fees when overdue', async () => {
-      const pastDueDate = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000); // 5 days late
-      Fee.findOne = vi.fn().mockResolvedValue({
-        _id: 'fee-1',
-        schoolId: SCHOOL_A,
-        title: 'Overdue Term Fee',
-        dueDate: pastDueDate,
-      });
-      Payment.findOne = vi.fn().mockResolvedValue(null); // not paid yet
-      Payment.create = vi.fn().mockResolvedValue({
-        _id: 'pay-new',
-        schoolId: SCHOOL_A,
-        studentId: 'student-a',
-        amount: 3050, // 3000 + 5 days * 10
-        status: 'completed',
-      });
-
-      const req = {
-        schoolId: SCHOOL_A,
-        user: { _id: 'student-a', name: 'Student A', email: 's@a.edu' },
-        body: { feeId: 'fee-1', amount: 3000, paymentMethod: 'NetBanking' },
-      };
-      const res = createRes();
-
-      await studentMakePayment(req, res);
-
-      expect(Payment.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          schoolId: SCHOOL_A,
-          studentId: 'student-a',
-          amount: 3050,
-        }),
-      );
-      expect(res.body.success).toBe(true);
+    it('has no route that lets a student record a payment without Razorpay', () => {
+      const posts = studentRouter.stack
+        .filter((layer) => layer.route && layer.route.methods.post)
+        .map((layer) => layer.route.path);
+      expect(posts).not.toContain('/payment');
+      expect(posts).toContain('/payment/razorpay/verify');
     });
 
     it('blocks student from downloading receipt belonging to another student or school', async () => {

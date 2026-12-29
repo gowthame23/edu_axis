@@ -217,6 +217,14 @@ export const getExchangeRatesB2C = async (req, res) => {
     const targetCurrency = String(req.query.target || 'USD')
       .trim()
       .toUpperCase();
+    // Currency codes are three letters (INR, USD). Anything else is the
+    // caller's mistake, so don't ask the outside service at all.
+    if (!/^[A-Z]{3}$/.test(baseCurrency) || !/^[A-Z]{3}$/.test(targetCurrency)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Currency codes must be three letters, like INR or USD.',
+      });
+    }
     const endpoint = buildExchangeEndpoint(baseCurrency, targetCurrency);
 
     const rates = await fetchWithTimeout(endpoint);

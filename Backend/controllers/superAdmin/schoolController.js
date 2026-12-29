@@ -238,6 +238,12 @@ export const createSchool = catchAsync(async (req, res) => {
     adminUser,
   } = req.body;
 
+  for (const [field, value] of Object.entries({ name, code, email })) {
+    if (typeof value !== 'string' || !value.trim()) {
+      throw new AppError(`School ${field} is required`, 400);
+    }
+  }
+
   // Check if school code already exists
   const existingSchool = await School.findOne({ code: code.toUpperCase() });
   if (existingSchool) {

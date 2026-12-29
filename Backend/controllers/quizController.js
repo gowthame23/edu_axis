@@ -3,6 +3,14 @@ import QuizAttempt from '../models/QuizAttempt.js';
 import '../models/Module.js'; // registers the Module schema that Quiz.moduleId refers to
 import Enrollment from '../models/Enrollment.js';
 
+// A student taking a quiz must never receive the correct answers.
+const withoutAnswers = (questions = []) =>
+  questions.map((q) => {
+    const plain = typeof q?.toObject === 'function' ? q.toObject() : { ...q };
+    delete plain.correctAnswer;
+    return plain;
+  });
+
 // Create quiz (admin/teacher)
 export const createQuiz = async (req, res) => {
   try {
@@ -65,9 +73,14 @@ export const getQuiz = async (req, res) => {
       });
     }
 
+    const data =
+      req.user?.role === 'student'
+        ? { ...quiz, questions: withoutAnswers(quiz.questions) }
+        : quiz;
+
     res.status(200).json({
       success: true,
-      data: quiz,
+      data,
     });
   } catch (err) {
     console.error('Error fetching quiz:', err);
@@ -143,7 +156,10 @@ export const checkQuizPrerequisite = async (req, res) => {
 // Start quiz attempt
 export const startQuizAttempt = async (req, res) => {
   try {
-    const { quizId, studentId, courseId } = req.body;
+    const { quizId, courseId } = req.body;
+    // A student always starts their own attempt, never one for a classmate.
+    const studentId =
+      req.user?.role === 'student' ? req.user._id : req.body.studentId;
     const schoolId = req.schoolId || req.user?.schoolId;
 
     // Check prerequisite
@@ -193,7 +209,7 @@ export const startQuizAttempt = async (req, res) => {
         attemptId: attempt._id,
         quizId: quiz._id,
         duration: quiz.duration,
-        questions: quiz.questions,
+        questions: withoutAnswers(quiz.questions),
       },
     });
   } catch (err) {

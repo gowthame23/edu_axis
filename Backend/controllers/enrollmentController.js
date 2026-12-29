@@ -220,6 +220,26 @@ export const updateEnrollment = async (req, res) => {
     const schoolId = req.schoolId || req.user?.schoolId;
     const { grade, marks, attendance, status } = req.body;
 
+    // A teacher may only change marks in a course they teach.
+    if (req.user?.role === 'teacher') {
+      const existing = await Enrollment.findOne({ _id: enrollmentId, schoolId })
+        .select('courseId')
+        .lean();
+      if (!existing) {
+        return res
+          .status(404)
+          .json({ success: false, message: 'Enrollment not found' });
+      }
+      const teaches = await Course.exists({
+        _id: existing.courseId,
+        schoolId,
+        teacherId: req.user._id,
+      });
+      if (!teaches) {
+        return res.status(403).json({ success: false, message: 'Access denied' });
+      }
+    }
+
     const enrollment = await Enrollment.findOneAndUpdate(
       { _id: enrollmentId, schoolId },
       {

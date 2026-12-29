@@ -5,6 +5,7 @@ import {
   assertSameSchoolCourse,
 } from '../middleware/tenantGuards.js';
 import {
+  createUser,
   updateUser,
   deleteUser,
   updateCourse,
@@ -110,9 +111,7 @@ describe('Multi-Tenant Data Isolation Between Schools', () => {
 
   describe('Admin User & Course Isolation', () => {
     it('prevents School A admin from updating School B user', async () => {
-      User.findOneAndUpdate = vi.fn().mockReturnValue({
-        select: vi.fn().mockResolvedValue(null), // Not found under School A
-      });
+      User.findOne = vi.fn().mockResolvedValue(null); // Not found under School A
 
       const req = {
         params: { id: 'user-b' },
@@ -123,16 +122,69 @@ describe('Multi-Tenant Data Isolation Between Schools', () => {
 
       await updateUser(req, res);
 
-      expect(User.findOneAndUpdate).toHaveBeenCalledWith(
-        { _id: 'user-b', schoolId: SCHOOL_A },
-        expect.any(Object),
-        expect.any(Object),
-      );
+      expect(User.findOne).toHaveBeenCalledWith({
+        _id: 'user-b',
+        schoolId: SCHOOL_A,
+      });
       expect(res.status).toHaveBeenCalledWith(404);
       expect(res.body.message).toBe('User not found');
     });
 
+    it('school admin cannot create a super admin', async () => {
+      User.create = vi.fn();
+      const req = {
+        body: { name: 'X', email: 'x@x.com', password: 'Secret@123', role: 'superadmin' },
+        schoolId: SCHOOL_A,
+      };
+      const res = createRes();
+
+      await createUser(req, res);
+
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(User.create).not.toHaveBeenCalled();
+    });
+
+    it('school admin cannot turn a user into a super admin', async () => {
+      const save = vi.fn();
+      User.findOne = vi.fn().mockResolvedValue({ _id: 'user-a', role: 'teacher', save });
+      const req = {
+        params: { id: 'user-a' },
+        body: { role: 'superadmin' },
+        schoolId: SCHOOL_A,
+      };
+      const res = createRes();
+
+      await updateUser(req, res);
+
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it('user update ignores schoolId and saves a new password through the hashing hook', async () => {
+      const doc = { _id: 'user-a', role: 'student', schoolId: SCHOOL_A, tokenVersion: 2, save: vi.fn() };
+      User.findOne = vi.fn().mockResolvedValue(doc);
+      User.findById = vi.fn().mockReturnValue({ select: vi.fn().mockResolvedValue({ _id: 'user-a' }) });
+      const req = {
+        params: { id: 'user-a' },
+        body: { name: 'New Name', schoolId: 'other-school', tokenVersion: 0, password: 'NewPass@123' },
+        schoolId: SCHOOL_A,
+      };
+      const res = createRes();
+
+      await updateUser(req, res);
+
+      expect(doc.save).toHaveBeenCalled();
+      expect(doc.name).toBe('New Name');
+      expect(doc.schoolId).toBe(SCHOOL_A);
+      expect(doc.password).toBe('NewPass@123'); // hashed by the pre-save hook on save()
+      expect(doc.tokenVersion).toBe(3); // old sessions end
+      expect(res.body.success).toBe(true);
+    });
+
     it('prevents School A admin from deleting School B user', async () => {
+      User.findOne = vi.fn().mockReturnValue({
+        select: () => ({ lean: async () => null }),
+      });
       User.findOneAndDelete = vi.fn().mockResolvedValue(null); // Not found under School A
 
       const req = { params: { id: 'user-b' }, schoolId: SCHOOL_A };
@@ -145,6 +197,43 @@ describe('Multi-Tenant Data Isolation Between Schools', () => {
         schoolId: SCHOOL_A,
       });
       expect(res.status).toHaveBeenCalledWith(404);
+    });
+
+    it('keeps the shared demo logins from being deleted or changed', async () => {
+      process.env.DEMO_LOCKED_EMAILS = 'student@greenwood.edu';
+      try {
+        User.findOne = vi.fn().mockReturnValue({
+          select: () => ({
+            lean: async () => ({ email: 'student@greenwood.edu' }),
+          }),
+        });
+        User.findOneAndDelete = vi.fn();
+        const res = createRes();
+        await deleteUser({ params: { id: 'demo' }, schoolId: SCHOOL_A }, res);
+        expect(res.status).toHaveBeenCalledWith(403);
+        expect(User.findOneAndDelete).not.toHaveBeenCalled();
+
+        const save = vi.fn();
+        User.findOne = vi.fn().mockResolvedValue({
+          _id: 'demo',
+          email: 'student@greenwood.edu',
+          role: 'student',
+          save,
+        });
+        const res2 = createRes();
+        await updateUser(
+          {
+            params: { id: 'demo' },
+            body: { password: 'taken-over-1' },
+            schoolId: SCHOOL_A,
+          },
+          res2,
+        );
+        expect(res2.status).toHaveBeenCalledWith(403);
+        expect(save).not.toHaveBeenCalled();
+      } finally {
+        delete process.env.DEMO_LOCKED_EMAILS;
+      }
     });
 
     it('prevents School A admin from updating School B course', async () => {

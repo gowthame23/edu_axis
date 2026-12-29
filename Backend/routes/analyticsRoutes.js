@@ -8,6 +8,7 @@ import {
 } from '../controllers/analyticsController.js';
 import { authMiddleware, roleMiddleware } from '../middleware/auth.js';
 import { registerObjectIdParams } from '../middleware/validateObjectIds.js';
+import { studentSelfOnly } from '../middleware/tenantGuards.js';
 
 const router = express.Router();
 // Malformed ids in the URL get a 400 here instead of a 500 from Mongoose.
@@ -16,8 +17,8 @@ registerObjectIdParams(router);
 router.use(authMiddleware);
 
 // Get student performance (with optional courseId)
-router.get('/student/:studentId/:courseId', getStudentPerformance);
-router.get('/student/:studentId', getStudentPerformance);
+router.get('/student/:studentId/:courseId', studentSelfOnly(), getStudentPerformance);
+router.get('/student/:studentId', studentSelfOnly(), getStudentPerformance);
 
 // Update student performance (admin can trigger)
 router.post(
@@ -41,7 +42,7 @@ router.get(
 );
 
 // Get performance trend (with optional courseId)
-router.get('/trend/:studentId/:courseId', getPerformanceTrend);
-router.get('/trend/:studentId', getPerformanceTrend);
+router.get('/trend/:studentId/:courseId', studentSelfOnly(), getPerformanceTrend);
+router.get('/trend/:studentId', studentSelfOnly(), getPerformanceTrend);
 
 export default router;

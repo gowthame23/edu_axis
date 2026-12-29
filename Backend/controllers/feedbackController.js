@@ -2,6 +2,10 @@ import Feedback from '../models/Feedback.js';
 import AuditLog from '../models/AuditLog.js';
 
 // Submit feedback
+// Students may read the feedback list, but not who wrote each entry.
+const hiddenFeedbackFields = (user) =>
+  user?.role === 'student' ? '-schoolId -studentId' : '-schoolId';
+
 export const submitFeedback = async (req, res) => {
   try {
     const {
@@ -117,7 +121,7 @@ export const getCourseFeedback = async (req, res) => {
       type: 'course',
       status: 'submitted',
     })
-      .select('-schoolId')
+      .select(hiddenFeedbackFields(req.user))
       .lean();
 
     // Calculate statistics
@@ -167,7 +171,7 @@ export const getModuleFeedback = async (req, res) => {
       status: 'submitted',
     })
       .populate('teacherId', 'name email')
-      .select('-schoolId')
+      .select(hiddenFeedbackFields(req.user))
       .lean();
 
     const stats = {

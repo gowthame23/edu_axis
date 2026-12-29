@@ -38,6 +38,7 @@ import webServiceRoutes from './routes/webServiceRoutes.js';
 
 // Import middleware
 import errorHandler, { notFound } from './middleware/errorHandler.js';
+import safeJsonErrors from './middleware/safeJsonErrors.js';
 
 
 // Handle uncaught exceptions (must be at the top)
@@ -94,6 +95,8 @@ app.use(morgan(logFormat, { stream: morganStream })); // File
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
+// Bad-input 500s become 400s, and internal error text stays on the server.
+app.use(safeJsonErrors);
 
 // API documentation (Swagger)
 app.get('/api-docs.json', (req, res) => {

@@ -4,6 +4,7 @@ import Course from '../../models/Course.js';
 import Assignment from '../../models/Assignment.js';
 import Attendance from '../../models/Attendance.js';
 import { catchAsync } from '../../middleware/errorHandler.js';
+import { boundedInt } from '../../utils/boundedInt.js';
 
 // @desc    Get platform statistics
 // @route   GET /api/superadmin/statistics
@@ -159,7 +160,7 @@ export const getSubscriptionAnalytics = catchAsync(async (req, res) => {
 export const getRevenueTrends = catchAsync(async (req, res) => {
   try {
     const { months = 6 } = req.query;
-    const monthsNum = parseInt(months) || 6;
+    const monthsNum = boundedInt(months, 6, 1, 60);
 
     // Get all schools and their payment history
     const schools = await School.find({ status: { $ne: 'suspended' } });
@@ -257,13 +258,15 @@ export const getSubscriptionsList = catchAsync(async (req, res) => {
       query['subscription.plan'] = plan;
     }
 
-    const skip = (parseInt(page) - 1) * parseInt(limit);
+    const pageNum = boundedInt(page, 1, 1, 100000);
+    const limitNum = boundedInt(limit, 10, 1, 100);
+    const skip = (pageNum - 1) * limitNum;
 
     const schools = await School.find(query)
       .select('name code email subscription billing stats status createdAt')
       .sort({ 'billing.nextPaymentDate': 1 })
       .skip(skip)
-      .limit(parseInt(limit));
+      .limit(limitNum);
 
     const total = await School.countDocuments(query);
 
@@ -298,9 +301,9 @@ export const getSubscriptionsList = catchAsync(async (req, res) => {
         subscriptions: subscriptionsList,
         pagination: {
           total,
-          page: parseInt(page),
-          limit: parseInt(limit),
-          pages: Math.ceil(total / parseInt(limit)),
+          page: pageNum,
+          limit: limitNum,
+          pages: Math.ceil(total / limitNum),
         },
       },
     });

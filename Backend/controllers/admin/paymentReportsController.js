@@ -6,6 +6,7 @@ import Attendance from '../../models/Attendance.js';
 import Grade from '../../models/Grade.js';
 
 import { escapeRegex } from '../../utils/escapeRegex.js';
+import { boundedInt } from '../../utils/boundedInt.js';
 // Get payment statistics
 export const getPaymentStats = async (req, res) => {
   try {
@@ -90,7 +91,7 @@ export const getPaymentStats = async (req, res) => {
 export const getPaymentTrends = async (req, res) => {
   try {
     const { months = 6 } = req.query;
-    const monthsNum = parseInt(months) || 6;
+    const monthsNum = boundedInt(months, 6, 1, 60);
 
     // Calculate date range
     const endDate = new Date();

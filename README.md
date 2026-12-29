@@ -18,7 +18,8 @@ Sample logins (created by the seed script, school code `SCH001`):
 | Student | student@greenwood.edu | password123 |
 | Teacher | teacher@greenwood.edu | password123 |
 | Admin | admin@greenwood.edu | password123 |
-| Super admin | superadmin@eduaxis.com | password123 (login page: `/system-access`) |
+
+The super admin screens exist (they manage schools), but the super admin login is not public. Its password is set privately with `SUPERADMIN_PASSWORD`.
 
 | Student | Teacher | Admin |
 | :---: | :---: | :---: |
@@ -81,11 +82,11 @@ npm --prefix Backend test
 npm --prefix frontend test
 ```
 
-Last run: 117 backend tests and 9 frontend tests passed. A browser test opened 42 pages for all four roles with no errors.
+Last run: 138 backend tests and 9 frontend tests passed. A browser test opened 42 pages for all four roles with no errors.
 
 ## Good to know
 
-- **Safari login issue (not fixed yet).** The frontend and the API are on different websites, and Safari blocks the login cookie in that setup. The fix is to send API calls through the frontend's own domain. That will be done once the final web addresses are set.
+- **Login works in Safari too.** Vercel forwards `/api`, `/socket.io` and `/uploads` to the Render API (`frontend/vercel.json`), so the login cookie belongs to the site you are on and Safari keeps it. Vercel can't forward WebSockets, so live updates use normal web requests (Socket.IO falls back to them by itself).
 - **Payments are test mode only.**
 - **The `analytics/` folder uses made-up (synthetic) data:** 5,000 fake students and 20,000 fake enrollments. Its results show that the methods work, not facts about a real school.
 

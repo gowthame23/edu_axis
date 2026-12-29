@@ -63,9 +63,9 @@ describe('Authentication Controller & Middleware', () => {
       expect(res.body.message).toContain('required');
     });
 
-    it('rejects registration with short password (< 6 chars)', async () => {
+    it('rejects registration with short password (< 8 chars)', async () => {
       const req = {
-        body: { name: 'Alice', email: 'alice@test.edu', password: '123' },
+        body: { name: 'Alice', email: 'alice@test.edu', password: '1234567' },
       };
       const res = createRes();
 
@@ -73,7 +73,7 @@ describe('Authentication Controller & Middleware', () => {
 
       expect(res.status).toHaveBeenCalledWith(400);
       expect(res.body.success).toBe(false);
-      expect(res.body.message).toContain('at least 6 characters');
+      expect(res.body.message).toContain('at least 8 characters');
     });
 
     it('rejects registration if user already exists', async () => {
@@ -352,6 +352,30 @@ describe('Authentication Controller & Middleware', () => {
       expect(res.body.message).toContain(
         'Admin accounts cannot be created through public registration',
       );
+      expect(User.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Public sign-up is for students only', () => {
+    it('refuses a teacher sign-up even with a valid school code', async () => {
+      User.findOne = vi.fn().mockResolvedValue(null);
+      User.create = vi.fn();
+
+      const req = {
+        body: {
+          name: 'Fake Teacher',
+          email: 'fake@gmail.com',
+          password: 'password123',
+          role: 'teacher',
+          schoolCode: 'SCH001',
+        },
+      };
+      const res = createRes();
+
+      await register(req, res);
+
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(res.body.message).toContain('Only students can sign up');
       expect(User.create).not.toHaveBeenCalled();
     });
   });

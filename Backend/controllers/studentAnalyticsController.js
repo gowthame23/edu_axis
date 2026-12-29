@@ -233,6 +233,11 @@ export const getPerformanceTrend = async (req, res) => {
     const { courseId } = req.query;
     const schoolId = req.user.schoolId;
 
+    // Security: a student may only see their own numbers, not a classmate's.
+    if (req.user.role === 'student' && studentId !== req.user._id.toString()) {
+      return res.status(403).json({ success: false, message: 'Access denied' });
+    }
+
     // Get grades from last 6 months
     const sixMonthsAgo = new Date();
     sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
@@ -349,6 +354,11 @@ export const getGradeBreakdown = async (req, res) => {
     const { studentId } = req.params;
     const { courseId } = req.query;
     const schoolId = req.user.schoolId;
+
+    // Security: a student may only see their own numbers, not a classmate's.
+    if (req.user.role === 'student' && studentId !== req.user._id.toString()) {
+      return res.status(403).json({ success: false, message: 'Access denied' });
+    }
 
     const query = { studentId, schoolId };
     if (courseId) {

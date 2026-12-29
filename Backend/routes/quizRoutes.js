@@ -10,6 +10,7 @@ import {
 } from '../controllers/quizController.js';
 import { authMiddleware, roleMiddleware } from '../middleware/auth.js';
 import { registerObjectIdParams } from '../middleware/validateObjectIds.js';
+import { studentSelfOnly } from '../middleware/tenantGuards.js';
 
 const router = express.Router();
 // Malformed ids in the URL get a 400 here instead of a 500 from Mongoose.
@@ -24,7 +25,7 @@ router.post('/', roleMiddleware('teacher', 'admin'), createQuiz);
 router.get('/:quizId', getQuiz);
 
 // Check quiz prerequisite
-router.get('/check/:quizId/:studentId', checkQuizPrerequisite);
+router.get('/check/:quizId/:studentId', studentSelfOnly(), checkQuizPrerequisite);
 
 // Start quiz attempt
 router.post('/attempt/start', startQuizAttempt);
@@ -36,6 +37,6 @@ router.post('/attempt/submit', submitQuizAttempt);
 router.get('/results/:attemptId', getQuizResults);
 
 // Get student quiz attempts
-router.get('/attempts/:studentId/:courseId', getStudentQuizAttempts);
+router.get('/attempts/:studentId/:courseId', studentSelfOnly(), getStudentQuizAttempts);
 
 export default router;

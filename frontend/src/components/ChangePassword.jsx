@@ -33,9 +33,9 @@ const ChangePassword = ({ isOpen, onClose, showNotification }) => {
       return;
     }
 
-    if (formData.newPassword.length < 6) {
+    if (formData.newPassword.length < 8) {
       showNotification(
-        'New password must be at least 6 characters long',
+        'New password must be at least 8 characters long',
         'error',
       );
       return;
@@ -157,7 +157,7 @@ const ChangePassword = ({ isOpen, onClose, showNotification }) => {
                 className="w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
                 placeholder="Enter new password (min. 6 characters)"
                 required
-                minLength={6}
+                minLength={8}
               />
               <button
                 type="button"

@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import School from '../models/School.js';
+import { isLockedDemoAccount, DEMO_LOCK_MESSAGE } from '../utils/demoLock.js';
 
 const getAuthCookieOptions = (req) => {
   const origin = req?.headers?.origin || '';
@@ -65,8 +66,16 @@ export const register = async (req, res) => {
       schoolCode,
     } = req.body;
 
-    // Validate required fields
-    if (!name || !email || !password) {
+    // Validate required fields (plain text only: an object such as
+    // {"$gt": ""} must never reach a database query)
+    if (
+      typeof name !== 'string' ||
+      typeof email !== 'string' ||
+      typeof password !== 'string' ||
+      !name ||
+      !email ||
+      !password
+    ) {
       return res.status(400).json({
         success: false,
         message: 'Name, email, and password are required',
@@ -74,10 +83,10 @@ export const register = async (req, res) => {
     }
 
     // Validate password length
-    if (password.length < 6) {
+    if (password.length < 8) {
       return res.status(400).json({
         success: false,
-        message: 'Password must be at least 6 characters long',
+        message: 'Password must be at least 8 characters long',
       });
     }
 
@@ -99,6 +108,17 @@ export const register = async (req, res) => {
         success: false,
         message:
           'Admin accounts cannot be created through public registration. Please contact your school administrator.',
+      });
+    }
+
+    // A school code is shared with every student, so it cannot prove someone
+    // is a teacher. Teachers can see their students' details, so only the
+    // school admin adds them (Administrator > Users).
+    if (effectiveRole !== 'student') {
+      return res.status(403).json({
+        success: false,
+        message:
+          'Only students can sign up here. Teachers are added by the school administrator.',
       });
     }
 
@@ -226,8 +246,13 @@ export const login = async (req, res) => {
   try {
     const { email, password, role, schoolCode } = req.body;
 
-    // Validate input
-    if (!email || !password) {
+    // Validate input (plain text only, so {"$gt": ""} can't reach a query)
+    if (
+      typeof email !== 'string' ||
+      typeof password !== 'string' ||
+      !email ||
+      !password
+    ) {
       return res.status(400).json({
         success: false,
         message: 'Email and password are required',
@@ -389,7 +414,12 @@ export const changePassword = async (req, res) => {
     const userId = req.user._id;
 
     // Validate input
-    if (!currentPassword || !newPassword) {
+    if (
+      typeof currentPassword !== 'string' ||
+      typeof newPassword !== 'string' ||
+      !currentPassword ||
+      !newPassword
+    ) {
       return res.status(400).json({
         success: false,
         message: 'Current password and new password are required',
@@ -397,10 +427,10 @@ export const changePassword = async (req, res) => {
     }
 
     // Validate new password length
-    if (newPassword.length < 6) {
+    if (newPassword.length < 8) {
       return res.status(400).json({
         success: false,
-        message: 'New password must be at least 6 characters long',
+        message: 'New password must be at least 8 characters long',
       });
     }
 
@@ -422,6 +452,10 @@ export const changePassword = async (req, res) => {
         success: false,
         message: 'Current password is incorrect',
       });
+    }
+
+    if (isLockedDemoAccount(user)) {
+      return res.status(403).json({ success: false, message: DEMO_LOCK_MESSAGE });
     }
 
     // Check if new password is same as current

@@ -9,6 +9,7 @@ import {
 } from '../controllers/feedbackController.js';
 import { authMiddleware, roleMiddleware } from '../middleware/auth.js';
 import { registerObjectIdParams } from '../middleware/validateObjectIds.js';
+import { studentSelfOnly } from '../middleware/tenantGuards.js';
 
 const router = express.Router();
 // Malformed ids in the URL get a 400 here instead of a 500 from Mongoose.
@@ -20,7 +21,8 @@ router.use(authMiddleware);
 router.post('/', submitFeedback);
 
 // Get student's own feedback history
-router.get('/student/:studentId', getStudentFeedback);
+// Teachers are left out: they must not see what a given student wrote about them.
+router.get('/student/:studentId', studentSelfOnly('studentId', ['admin']), getStudentFeedback);
 
 // Get course feedback
 router.get('/course/:courseId', getCourseFeedback);

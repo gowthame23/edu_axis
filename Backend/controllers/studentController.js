@@ -27,6 +27,5 @@ export {
   getFees,
   createFeeRazorpayOrder,
   verifyFeeRazorpayPayment,
-  makePayment,
   downloadReceipt,
 } from './student/feesController.js';
