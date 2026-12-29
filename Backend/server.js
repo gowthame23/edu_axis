@@ -65,8 +65,10 @@ initRedis();
 app.use(helmet(helmetOptions)); // Secure HTTP headers
 app.use(cors(corsOptionsDelegate)); // CORS + origin check (also the CSRF defence)
 
-// Trust proxy (if behind reverse proxy like nginx)
-app.set('trust proxy', 1);
+// How many proxies sit in front of the app, so req.ip is the visitor's own
+// address (the login limit counts per address). 1 = Render alone; set
+// TRUST_PROXY_HOPS=2 when the site reaches the API through Vercel first.
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS) || 1);
 
 // Morgan stream to Winston logger (logs to file only, no console spam)
 const morganStream = {

@@ -100,10 +100,7 @@ export default function TeacherDashboard() {
   useEffect(() => {
     if (!user?.id) return;
 
-    const socket = io(getSocketBaseUrl(), {
-      withCredentials: true,
-      transports: ['websocket', 'polling'],
-    });
+    const socket = io(getSocketBaseUrl(), { withCredentials: true });
 
     socket.on('connect', () => {
       socket.emit('join', { userId: user.id });

@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://eduaxis-api.onrender.com/api/:path*" },
+    { "source": "/socket.io/", "destination": "https://eduaxis-api.onrender.com/socket.io/" },
+    { "source": "/socket.io/:path*", "destination": "https://eduaxis-api.onrender.com/socket.io/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://eduaxis-api.onrender.com/uploads/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
