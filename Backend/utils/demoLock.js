@@ -10,6 +10,10 @@ const lockedEmails = () =>
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
 
+export const isLockedDemoEmail = (email) =>
+  typeof email === 'string' &&
+  lockedEmails().includes(email.trim().toLowerCase());
+
 export const isLockedDemoAccount = (user) =>
   Boolean(user?.email) &&
   lockedEmails().includes(String(user.email).toLowerCase());

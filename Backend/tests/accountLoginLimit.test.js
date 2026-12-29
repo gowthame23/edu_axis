@@ -51,3 +51,19 @@ describe('Wrong passwords are limited per account, whatever the address', () => 
     }
   });
 });
+
+describe('The shared demo logins cannot be locked by wrong passwords', () => {
+  it('keeps letting visitors into a locked demo account', async () => {
+    process.env.DEMO_LOCKED_EMAILS = 'student@greenwood.edu';
+    try {
+      for (let i = 0; i < 7; i += 1) {
+        const res = await tryLogin('student@greenwood.edu', 'wrong', `203.0.113.${i}`);
+        expect(res.status).toBe(401);
+      }
+      const ok = await tryLogin('student@greenwood.edu', 'RightPass-1', '203.0.113.9');
+      expect(ok.status).toBe(200);
+    } finally {
+      delete process.env.DEMO_LOCKED_EMAILS;
+    }
+  });
+});

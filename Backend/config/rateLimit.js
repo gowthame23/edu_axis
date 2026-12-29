@@ -5,6 +5,7 @@
 
 import crypto from 'crypto';
 import rateLimit from 'express-rate-limit';
+import { isLockedDemoEmail } from '../utils/demoLock.js';
 
 // General API rate limiter
 export const apiLimiter = rateLimit({
@@ -50,6 +51,9 @@ export const accountLoginLimiter = rateLimit({
   max: 5, // 5 wrong passwords for one account
   skipSuccessfulRequests: true,
   keyGenerator: accountLoginKey,
+  // Shared demo logins have public passwords; counting wrong tries on them
+  // would only let one visitor lock the demo for everyone.
+  skip: (req) => isLockedDemoEmail(req.body?.email),
   message: {
     success: false,
     message: 'Too many login attempts, please try again after 15 minutes.',

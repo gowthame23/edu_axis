@@ -82,7 +82,7 @@ npm --prefix Backend test
 npm --prefix frontend test
 ```
 
-Last run: 141 backend tests and 9 frontend tests passed. A browser test opened 42 pages for all four roles with no errors.
+Last run: 142 backend tests and 9 frontend tests passed. A browser test opened 42 pages for all four roles with no errors.
 
 ## Good to know
 
