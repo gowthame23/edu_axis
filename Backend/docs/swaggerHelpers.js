@@ -96,7 +96,7 @@ export const openApiBase = {
       description: 'Development server',
     },
     {
-      url: 'https://eduaxis-backend.onrender.com',
+      url: 'https://eduaxis-api.onrender.com',
       description: 'Production server',
     },
   ],

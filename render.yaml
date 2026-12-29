@@ -10,8 +10,14 @@ services:
         value: production
       - key: MONGODB_URI
         sync: false # MongoDB Atlas connection string
-      # The Vercel site's address, e.g. https://edu-axis.vercel.app
+      # The Vercel site's address, e.g. https://edu-axis-steel.vercel.app
       - key: CORS_ORIGINS
+        sync: false
+      # 2 because visitors reach the API through Vercel first
+      - key: TRUST_PROXY_HOPS
+        value: "2"
+      # Shared demo logins that nobody may change or delete (comma-separated)
+      - key: DEMO_LOCKED_EMAILS
         sync: false
       - key: JWT_SECRET
         generateValue: true

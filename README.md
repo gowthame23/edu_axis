@@ -6,8 +6,8 @@ Built with Node.js, Express, MongoDB and React.
 
 ## Try it
 
-- App: https://edu-axis.vercel.app/
-- API docs: https://eduaxis-backend.onrender.com/api-docs/
+- App: https://edu-axis-steel.vercel.app
+- API docs: https://eduaxis-api.onrender.com/api-docs/
 
 The free server sleeps when nobody uses it, so the first load can be slow.
 
@@ -41,7 +41,7 @@ The super admin screens exist (they manage schools), but the super admin login i
 | Frontend | React 18, Vite, Tailwind CSS, Redux Toolkit |
 | Backend | Node.js, Express, Mongoose, Socket.IO |
 | Database | MongoDB (Redis and Solr optional) |
-| Hosting | Vercel (frontend), Render (backend) |
+| Hosting | Vercel (frontend), Render (backend), MongoDB Atlas |
 | Tests | Vitest, Playwright |
 
 ```mermaid
