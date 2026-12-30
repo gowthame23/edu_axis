@@ -1,27 +1,38 @@
-# Data Dictionary: EduAxis Academic Success & Risk Warehouse
+# Data dictionary
 
-| Table | Column Name | Type | Description |
-| :--- | :--- | :--- | :--- |
-| `dim_student` | `student_id` | TEXT | Primary Key for student profile |
-| `dim_student` | `name` | TEXT | Full student name |
-| `dim_student` | `email` | TEXT | Institutional email address |
-| `dim_student` | `cohort` | TEXT | Academic cohort (Grade 9, 10, 11, 12) |
-| `dim_student` | `school_id` | TEXT | Multi-tenant school identifier (`SCH001`) |
-| `dim_course` | `course_id` | TEXT | Unique course code identifier |
-| `dim_course` | `course_name` | TEXT | Official course title |
-| `dim_course` | `dept` | TEXT | Academic department |
-| `dim_course` | `teacher` | TEXT | Assigned faculty member |
-| `dim_course` | `credits` | INTEGER | Course unit credits |
-| `fact_enrollment` | `enrollment_id` | TEXT | Unique enrollment identifier |
-| `fact_enrollment` | `course_grade` | REAL | Numerical course overall grade (0.0–100.0) |
-| `fact_enrollment` | `attendance_pct` | REAL | Semester attendance percentage (0.0–100.0) |
-| `fact_enrollment` | `quiz_average` | REAL | Mean percentage across course quizzes |
-| `fact_enrollment` | `late_submissions_count` | INTEGER | Number of assignments submitted after deadline |
-| `fact_enrollment` | `risk_score` | REAL | Formula: `0.40*(100-Grade) + 0.35*(100-Attendance) + 0.25*(LateRate*100)` |
-| `fact_enrollment` | `risk_level` | TEXT | Qualitative tier: low (<30), medium (30-45), high (45-60), critical (>=60) |
-| `fact_enrollment` | `is_at_risk` | INTEGER | 1 if high or critical; 0 otherwise |
-| `fact_assessment` | `result_id` | TEXT | Unique assessment attempt ID |
-| `fact_assessment` | `assessment_type` | TEXT | Quiz or Assignment |
-| `fact_assessment` | `score` | REAL | Score achieved out of 100 |
-| `fact_assessment` | `is_late` | INTEGER | 1 if submission was past due |
-| `fact_assessment` | `is_passed` | INTEGER | 1 if score >= 50.0 |
+All data here is made up (synthetic). `scripts/seed_academic_data.py` creates it in `data/academic_analytics.db` (SQLite) and copies each table to `dashboard/bi_exports/` as a CSV.
+
+## Lookup tables
+
+| Table | Column | Meaning |
+|---|---|---|
+| `dim_schools` | `school_id`, `school_name` | The 3 schools (`SCH_A`, `SCH_B`, `SCH_C`) |
+| `dim_teachers` | `teacher_id`, `teacher_name`, `department` | Who the teacher is |
+| `dim_teachers` | `raw_leniency` | Planted grading bias: plus means an easy grader |
+| `dim_teachers` | `true_value_add` | Planted real effect on learning. Used only to check the result, never as an input |
+| `dim_courses` | `course_id`, `course_code`, `course_name`, `department`, `teacher_id` | The course and who teaches it |
+| `dim_courses` | `difficulty` | How hard the course is |
+| `dim_students` | `student_id`, `school_id`, `full_name`, `cohort` | Who the student is |
+| `dim_students` | `demographic_group`, `is_first_gen`, `financial_aid` | Groups used for the fairness check |
+| `dim_students` | `latent_ability` | Planted hidden skill level that drives grades. Not used as a model input |
+| `dim_term` | `term_id`, `term_name`, `start_date`, `end_date`, `academic_year` | The 4 terms |
+| `dim_department` | `department_id`, `department_name`, `faculty_dean` | Departments |
+
+## Event tables
+
+| Table | Column | Meaning |
+|---|---|---|
+| `fact_enrollments` | `enrollment_id`, `student_id`, `school_id`, `course_id`, `term` | One student in one course in one term |
+| `fact_enrollments` | `early_attendance_pct`, `early_quiz_avg`, `early_late_submission_rate` | First weeks only. These are the only early-warning model inputs |
+| `fact_enrollments` | `total_attendance_pct` | Attendance for the whole term |
+| `fact_enrollments` | `final_assignment_score`, `final_exam_score`, `final_grade` | End-of-term scores (0 to 100) |
+| `fact_enrollments` | `is_failed` | 1 if the final grade is below 50 |
+| `fact_enrollments` | `risk_level` | low, high or critical, from the first-weeks numbers |
+| `fact_daily_attendance` | `class_date`, `week_number`, `status` | One row per class per student |
+| `fact_quiz_item_responses` | `quiz_id`, `question_id`, `is_correct`, `time_spent_seconds` | One answer to one quiz question |
+| `fact_quiz_item_responses` | `is_broken_item` | 1 for the planted broken questions |
+| `fact_assignment_submissions` | `assignment_id`, `week_number`, `hours_late`, `score` | One handed-in assignment |
+| `fact_interventions` | `intervention_type`, `week_initiated` | Extra help given to a student |
+| `fact_interventions` | `compliance_rate`, `outcome_improved` | How much of the help the student followed, and whether they improved |
+
+What was planted, and what the analysis should find, is in [GROUND_TRUTH.md](GROUND_TRUTH.md).

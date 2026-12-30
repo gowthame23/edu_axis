@@ -88,7 +88,7 @@ Last run: 142 backend tests and 9 frontend tests passed. A browser test opened 4
 
 - **Login works in Safari too.** Vercel forwards `/api`, `/socket.io` and `/uploads` to the Render API (`frontend/vercel.json`), so the login cookie belongs to the site you are on and Safari keeps it. Vercel can't forward WebSockets, so live updates use normal web requests (Socket.IO falls back to them by itself).
 - **Payments are test mode only.**
-- **The `analytics/` folder uses made-up (synthetic) data:** 5,000 fake students and 20,000 fake enrollments. Its results show that the methods work, not facts about a real school.
+- **The `analytics/` folder uses made-up (synthetic) data:** 5,000 fake students and 20,000 fake enrollments. Its results show that the methods work, not facts about a real school. How to run it: [analytics/README.md](analytics/README.md).
 
 ## Timeline
 
