@@ -566,6 +566,8 @@ def main():
   </div>
 
   <script>
+    // Hide the chart toolbar: it covered the chart titles
+    Plotly.setPlotConfig({{displayModeBar: false}});
     const darkLayout = {{
       paper_bgcolor: '#1e293b',
       plot_bgcolor: '#1e293b',
@@ -629,6 +631,10 @@ def main():
       title: '<b>Psychometric Item Analysis (Difficulty vs Discrimination)</b>',
       xaxis: {{ title: 'Item Difficulty P-value (Facility Index)' }},
       yaxis: {{ title: 'Item Discrimination r_pbis' }}
+    }});
+    // Give axis labels room so long names are not cut off
+    document.querySelectorAll('.js-plotly-plot').forEach(function (el) {{
+      if (el._fullLayout && el._fullLayout.xaxis) Plotly.relayout(el, {{ 'xaxis.automargin': true, 'yaxis.automargin': true }});
     }});
   </script>
 </body>
