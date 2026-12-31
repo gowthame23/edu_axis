@@ -5,6 +5,17 @@ import { useAuth } from '../context/AuthContext';
 import { loginUser } from '../store/slices/authSlice';
 import { selectAuth } from '../store/store';
 
+// Public demo logins for the online demo (same as the README).
+// Set VITE_SHOW_DEMO_LOGINS=false to hide them on a real school's site.
+const SHOW_DEMO_LOGINS = import.meta.env.VITE_SHOW_DEMO_LOGINS !== 'false';
+const DEMO_ACCOUNTS = [
+  { role: 'student', label: 'Student', email: 'student@greenwood.edu' },
+  { role: 'teacher', label: 'Teacher', email: 'teacher@greenwood.edu' },
+  { role: 'admin', label: 'Admin', email: 'admin@greenwood.edu' },
+];
+const DEMO_PASSWORD = 'password123';
+const DEMO_SCHOOL_CODE = 'SCH001';
+
 export default function Login({ onClose, onSwitchToRegister }) {
   const { login } = useAuth();
   const dispatch = useDispatch();
@@ -84,7 +95,7 @@ export default function Login({ onClose, onSwitchToRegister }) {
       <div
         ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-md relative"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-md relative max-h-[calc(100vh-2rem)] overflow-y-auto"
       >
         <button
           onClick={onClose}
@@ -103,6 +114,40 @@ export default function Login({ onClose, onSwitchToRegister }) {
               Sign in to your EduAxis account
             </p>
           </div>
+
+          {SHOW_DEMO_LOGINS && (
+            <div className="mb-6 rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <p className="text-sm font-medium text-slate-700">
+                Try a demo account
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Click one to fill in the form, then press Sign In. Password:{' '}
+                <span className="font-mono">{DEMO_PASSWORD}</span>, school code{' '}
+                <span className="font-mono">{DEMO_SCHOOL_CODE}</span>.
+              </p>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {DEMO_ACCOUNTS.map((account) => (
+                  <button
+                    key={account.role}
+                    type="button"
+                    onClick={() => {
+                      setError('');
+                      setFormData({
+                        ...formData,
+                        role: account.role,
+                        email: account.email,
+                        password: DEMO_PASSWORD,
+                        schoolCode: DEMO_SCHOOL_CODE,
+                      });
+                    }}
+                    className="rounded-lg border border-slate-300 bg-white py-2 text-sm font-medium text-slate-700 hover:border-violet-500 hover:text-violet-700 transition-colors"
+                  >
+                    {account.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && (
